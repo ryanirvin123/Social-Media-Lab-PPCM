@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Social Media Lab</title>
-<meta name="claude:search" content="A social media workspace for a college ministry's Instagram: a content calendar of recap, promo and flex posts, a shared photo and video library, a graphics studio with poster, collage, flash-film story and round highlight cover templates, a simple reel cutter timed to a song's beat, a caption bank, and campaign plans for sign-up pushes. Dark theme with bold condensed display type, a red-to-orange gradient, sky blue and neon yellow. Like a social media planner, content calendar or Later/Planoly-style scheduler.">
+<meta name="claude:search" content="A social media workspace for a college ministry's Instagram: a content calendar of recap, promo and flex posts, live post results, a shared photo and video library, a graphics studio with poster, collage, flash-film story and round highlight cover templates, a simple reel cutter timed to a song's beat, a caption bank, and campaign plans for sign-up pushes. Dark theme with bold condensed display type, a red-to-orange gradient, sky blue and neon yellow. Like a social media planner, content calendar or Later/Planoly-style scheduler.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Archivo:wght@400;500;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
@@ -85,6 +85,7 @@ section[data-view].on{display:block}
 .status{font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--mute);white-space:nowrap}
 .status.s-approval{border-color:var(--orange);color:var(--orange)}
 .status.s-approved{border-color:var(--yellow);color:var(--yellow)}
+.status.s-queued{border-color:var(--red);color:#ff8a7a}
 .status.s-posted{border-color:var(--blue);color:var(--blue)}
 
 /* library */
@@ -158,6 +159,13 @@ input[type=color]{padding:4px;height:44px}
 .step{display:grid;grid-template-columns:86px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--panel2)}
 .step .d{font-family:"Bebas Neue";font-size:20px;line-height:1}
 .step .d small{display:block;font-family:Archivo;font-size:11px;color:var(--mute)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:700px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.stat b{display:block;font-family:"Bebas Neue";font-weight:400;font-size:clamp(40px,5vw,60px);line-height:1}
+.stat:first-child b{color:var(--yellow)}
+.hbar{display:grid;grid-template-columns:90px minmax(0,1fr) 54px;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.hbar i{display:block;height:12px;border-radius:999px;background:var(--grad)}
 .check{display:flex;gap:10px;align-items:center;min-height:44px;color:var(--ink);font-size:15px}
 .check input{width:22px;height:22px;min-height:0;accent-color:var(--yellow);flex:none}
 
@@ -170,6 +178,7 @@ dialog form{padding:20px;display:grid;gap:14px}
 .toast button{min-height:34px;background:#111;color:var(--ink);border:0}
 footer{border-top:1px solid var(--line);padding-block:20px;color:var(--mute);font-size:14px}
 .logo{width:46px;height:46px;flex:none}
+.mark{display:block;background:var(--yellow);-webkit-mask:url(brand/pccm-flower.png) center/contain no-repeat;mask:url(brand/pccm-flower.png) center/contain no-repeat}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -177,7 +186,7 @@ footer{border-top:1px solid var(--line);padding-block:20px;color:var(--mute);fon
 <header class="band">
   <div class="wrap">
     <div class="top">
-      <svg class="logo" id="logoSvg" viewBox="-50 -50 100 100" aria-hidden="true"></svg>
+      <span class="logo mark" role="img" aria-label="PCCM flower"></span>
       <div>
         <h1>Social Media Lab</h1>
         <div class="handle">Paradigm Church College Ministry at OU · @paradigmchurch_cm</div>
@@ -192,6 +201,7 @@ footer{border-top:1px solid var(--line);padding-block:20px;color:var(--mute);fon
       <a href="#reels">Reels</a>
       <a href="#captions">Captions</a>
       <a href="#campaigns">Campaigns</a>
+      <a href="#results">Results</a>
     </nav>
   </div>
 </header>
@@ -274,7 +284,8 @@ footer{border-top:1px solid var(--line);padding-block:20px;color:var(--mute);fon
         <label>Accent<select id="stAccent"><option value="grad">Red to orange</option><option value="blue">Legacy blue</option><option value="yellow">Neon yellow</option></select></label>
         <label id="coverFillL">Cover fill<select id="stFill"><option value="grad">Gradient</option><option value="blue">Legacy blue</option><option value="yellow">Neon yellow</option><option value="dark">Dark</option><option value="photo">Photo</option></select></label>
       </div>
-      <label class="check"><input type="checkbox" id="stLogo" checked>Show flower logo</label>
+      <div class="two"><label>Logo<select id="stLogo"><option value="yellow">Flower, neon yellow</option><option value="blue">Flower, Legacy blue</option><option value="white">Flower, white</option><option value="grad">Flower, red to orange</option><option value="wm-white">PCCM wordmark, white</option><option value="wm-yellow">PCCM wordmark, neon yellow</option><option value="wm-dark">PCCM wordmark, black</option><option value="upload">Other uploaded logo</option><option value="none">No logo</option></select></label>
+      <label>Team logo file<span class="row" style="gap:6px"><label for="logoFile" style="display:inline-block"><span class="tag" style="padding:10px 14px;font-size:14px;cursor:pointer;border:1px solid var(--line)">Upload logo</span></label><input id="logoFile" type="file" accept="image/png,image/svg+xml,image/webp" hidden><span class="small" id="logoState">PNG or SVG with a transparent background</span></span></label></div>
     </div>
     <div>
       <div class="stage"><canvas id="stCanvas" width="1080" height="1350"></canvas></div>
@@ -382,12 +393,32 @@ footer{border-top:1px solid var(--line);padding-block:20px;color:var(--mute);fon
   <div id="campBody"></div>
 </section>
 
+<!-- RESULTS -->
+<section data-view="results">
+  <div class="calhead">
+    <h2>How posts are doing</h2><div class="sp"></div>
+    <select id="rsRange" style="max-width:200px"><option value="last_7dT">Last 7 days</option><option value="last_30dT" selected>Last 30 days</option><option value="last_90dT">Last 90 days</option></select>
+    <button class="sm" id="rsRefresh">Refresh</button>
+  </div>
+  <p class="small muted" id="rsState" style="margin:0 0 14px">Live from Instagram through your Windsor.ai connector.</p>
+  <div class="stats" id="rsStats"></div>
+  <div class="grid2" style="margin-top:20px">
+    <div><h3>Posts, by reach</h3><div class="list" id="rsPosts" style="margin-top:10px"></div></div>
+    <aside class="fields">
+      <div class="card"><h3>Average reach by format</h3><div id="rsTypes" style="margin-top:10px"></div></div>
+      <div class="card fields"><h3>Publish queue</h3><div class="list" id="rsQueue"></div>
+        <p class="small muted" style="margin:0">Instagram only takes posts from a public file link, and lab files are private. So Claude publishes queued posts from chat, one at a time, after you say go.</p>
+        <button class="y" id="rsCopyQ">Copy request for Claude</button></div>
+    </aside>
+  </div>
+</section>
+
 </div></main>
 
-<footer class="band"><div class="wrap">Nothing posts from here. Approve a post, copy its caption and download its graphic, then post it from Instagram. Connecting the Instagram account comes later, and only once you say so.</div></footer>
+<footer class="band"><div class="wrap">Nothing posts on its own. Approve a post, then post it yourself from Instagram, or queue it and Claude publishes it from chat once you say go.</div></footer>
 
 <dialog id="postDlg"><form method="dialog" id="postForm"></form></dialog>
-<dialog id="confirmDlg"><form method="dialog"><p id="confirmMsg" style="margin:0"></p><div class="row"><span class="sp"></span><button value="no">Cancel</button><button class="go" value="yes">Delete</button></div></form></dialog>
+<dialog id="confirmDlg"><form method="dialog"><p id="confirmMsg" style="margin:0"></p><div class="row"><span class="sp"></span><button value="no">Cancel</button><button class="go" value="yes" id="confirmOk">Delete</button></div></form></dialog>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
 <script>
@@ -405,16 +436,14 @@ const MONTHS=['January','February','March','April','May','June','July','August',
 const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const TYPES={recap:'Past recap',promo:'Future promo',flex:'Flex'};
 const FORMATS={post:'Post',carousel:'Carousel',story:'Story',reel:'Reel',highlight:'Highlight cover'};
-const STATUS={idea:'Idea',drafting:'Drafting',approval:'Needs approval',approved:'Approved',posted:'Posted'};
+const STATUS={idea:'Idea',drafting:'Drafting',approval:'Needs approval',approved:'Approved',queued:'Queued to publish',posted:'Posted'};
 
 /* ---------- flower logo ---------- */
-function flowerSvg(){let p='';for(let i=0;i<6;i++)p+=`<ellipse cx="0" cy="-24" rx="15" ry="24" transform="rotate(${i*60})" fill="url(#lg)"/>`;
-  return `<defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#e3262f"/><stop offset="1" stop-color="#ff7a1a"/></linearGradient></defs>${p}<circle r="12" fill="#E5F674"/>`}
-$('#logoSvg').innerHTML=flowerSvg();
+const FLOWER=new Path2D('M7,2H27A17,17 0 0 1 44,19V41A4,4 0 0 1 40,45H19A17,17 0 0 1 2,28V7A5,5 0 0 1 7,2ZM13,10H26A10,10 0 0 1 36,20V35A2,2 0 0 1 34,37H20A10,10 0 0 1 10,27V13A3,3 0 0 1 13,10ZM74.5,33A12.5,12.5 0 1 1 49.5,33A12.5,12.5 0 1 1 74.5,33ZM28,49H41A3,3 0 0 1 44,52V78A4,4 0 0 1 40,82H16A4,4 0 0 1 12,78V65A16,16 0 0 1 28,49ZM52,50H69A12,12 0 0 1 81,62V66A16,16 0 0 1 65,82H65A16,16 0 0 1 49,66V53A3,3 0 0 1 52,50Z');
 
 /* ---------- store ---------- */
-const COLS=['posts','media','captions','campaigns'];
-const D={posts:new Map(),media:new Map(),captions:new Map(),campaigns:new Map()};
+const COLS=['posts','media','captions','campaigns','settings'];
+const D={posts:new Map(),media:new Map(),captions:new Map(),campaigns:new Map(),settings:new Map()};
 const session=new Map(); // media that only lives in this tab
 let db=null,assets=null,downloads=null,sample=null,ready=false,readOnly=false;
 const LS='pccm-lab-v1';
@@ -436,7 +465,7 @@ function sorted(c,key,dir=1){return [...D[c].entries()].map(([id,v])=>({id,...v}
 let toastT,undoFn=null;
 function toast(msg,undo){$('#toastMsg').textContent=msg;const b=$('#toastBtn');b.hidden=!undo;undoFn=undo||null;$('#toast').classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>$('#toast').classList.remove('on'),undo?7000:3200)}
 $('#toastBtn').onclick=()=>{undoFn&&undoFn();undoFn=null;$('#toast').classList.remove('on')};
-function ask(msg){return new Promise(res=>{const d=$('#confirmDlg');$('#confirmMsg').textContent=msg;d.returnValue='';d.showModal();d.onclose=()=>res(d.returnValue==='yes')})}
+function ask(msg,ok='Delete'){return new Promise(res=>{const d=$('#confirmDlg');$('#confirmMsg').textContent=msg;$('#confirmOk').textContent=ok;d.returnValue='';d.showModal();d.onclose=()=>res(d.returnValue==='yes')})}
 async function copy(text){try{await navigator.clipboard.writeText(text);toast('Copied')}catch(e){toast('Copy was blocked: select the text and copy it')}}
 async function saveFile(name,blob){if(!downloads){toast('Downloads aren’t available in this view');return}
   try{await downloads.save({filename:name,data:blob});toast('Saved '+name)}catch(e){if(e&&e.code!=='declined')toast('Could not save: '+(e.message||e.code))}}
@@ -469,10 +498,11 @@ async function addFiles(files){
 }
 
 /* ---------- routing ---------- */
-const VIEWS=['calendar','library','studio','reels','captions','campaigns'];
+const VIEWS=['calendar','library','studio','reels','captions','campaigns','results'];
 function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'calendar';
   document.querySelectorAll('section[data-view]').forEach(s=>s.classList.toggle('on',s.dataset.view===v));
   document.querySelectorAll('#nav a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  if(v==='results'&&!rsLoaded){rsLoaded=true;loadResults()}
   if(v==='studio')drawStudio();if(v==='reels')drawReelFrame(0);}
 addEventListener('hashchange',route);
 
@@ -533,7 +563,7 @@ function openPost(id,preset={}){
   <label>Notes<input id="pNotes" value="${esc(p.notes||'')}" placeholder="Who’s shooting, what to grab"></label>
   <p class="small muted" style="margin:0">Approving marks it ready for you to post from Instagram. Nothing here posts by itself.</p>
   <div class="row">${id?'<button type="button" class="ghost" id="pDel">Delete</button>':''}<button type="button" class="ghost" id="pStudio">Make graphic</button><span class="sp"></span>
-  ${p.status==='approval'?'<button type="button" class="y" id="pApprove">Approve</button>':''}${p.status==='approved'?'<button type="button" class="y" id="pPosted">Mark posted</button>':''}
+  ${p.status==='approval'?'<button type="button" class="y" id="pApprove">Approve</button>':''}${p.status==='approved'?'<button type="button" class="y" id="pQueue">Publish to Instagram…</button>':''}${p.status==='approved'||p.status==='queued'?'<button type="button" id="pPosted">Mark posted</button>':''}
   <button type="button" class="go" id="pSave">Save</button></div>`;
   renderPick();
   const dlg=$('#postDlg');dlg.showModal();$('#pClose').onclick=()=>dlg.close();$('#postForm').onsubmit=e=>{e.preventDefault();$('#pSave').click()};
@@ -542,6 +572,8 @@ function openPost(id,preset={}){
   $('#pSave').onclick=()=>save({});
   $('#pApprove')&&($('#pApprove').onclick=()=>save({status:'approved'}));
   $('#pPosted')&&($('#pPosted').onclick=()=>save({status:'posted'}));
+  $('#pQueue')&&($('#pQueue').onclick=async()=>{const v=collect();dlg.close();
+    if(await ask(`Queue “${v.title||'Untitled'}” (${FORMATS[v.format]}, ${v.media.length} file${v.media.length===1?'':'s'}) to publish on @paradigmchurch_cm? Nothing goes live until you confirm it with Claude in chat.`,'Queue it')){const {id:pid,...rest}=v;rest.media=rest.media.filter(m=>D.media.has(m));put('posts',pid,{...rest,status:'queued'});toast('Queued: see Results to hand it to Claude')}});
   $('#pCopy').onclick=()=>copy($('#pCap').value);
   $('#pUseCap').onchange=e=>{const c=D.captions.get(e.target.value);if(c)$('#pCap').value=c.text||''};
   $('#pStudio').onclick=()=>{const v=collect();studio.photos=v.media.slice(0,4);studio.head=(v.title||'').toUpperCase();studio.tpl=v.format==='story'?'flash':v.format==='highlight'?'cover':'poster';dlg.close();location.hash='studio';syncStudioInputs();drawStudio()};
@@ -603,17 +635,19 @@ const TPL={
   flash:{name:'Flash film story',desc:'Grainy flash, pixel type',w:1080,h:1920,slots:1,head:'LAST NIGHT',sub:'large group',small:''},
   cover:{name:'Highlight cover',desc:'Round story highlight',w:1080,h:1080,slots:1,head:'TRIPS',sub:'',small:''}
 };
-const studio={tpl:'poster',photos:[],slot:0,head:'',sub:'',small:'',zoom:1,pos:.5,accent:'grad',fill:'grad',logo:true,edited:{}};
+const studio={tpl:'poster',photos:[],slot:0,head:'',sub:'',small:'',zoom:1,pos:.5,accent:'grad',fill:'grad',logo:'yellow',edited:{}};
 function tplDefaults(){const t=TPL[studio.tpl];if(!studio.edited.head)studio.head=t.head;if(!studio.edited.sub)studio.sub=t.sub;if(!studio.edited.small)studio.small=t.small}
 $('#tpls').innerHTML=Object.entries(TPL).map(([k,t])=>`<button class="tpl" data-tpl="${k}" aria-pressed="${k===studio.tpl}"><strong>${t.name}</strong><span>${t.desc}</span></button>`).join('');
 $('#tpls').onclick=e=>{const b=e.target.closest('[data-tpl]');if(!b)return;studio.tpl=b.dataset.tpl;studio.slot=0;studio.edited={};tplDefaults();syncStudioInputs();drawStudio()};
-function syncStudioInputs(){tplDefaults();$('#stHead').value=studio.head;$('#stSub').value=studio.sub;$('#stSmall').value=studio.small;$('#stZoom').value=studio.zoom;$('#stPos').value=studio.pos;$('#stAccent').value=studio.accent;$('#stFill').value=studio.fill;$('#stLogo').checked=studio.logo;
+function syncStudioInputs(){tplDefaults();$('#stHead').value=studio.head;$('#stSub').value=studio.sub;$('#stSmall').value=studio.small;$('#stZoom').value=studio.zoom;$('#stPos').value=studio.pos;$('#stAccent').value=studio.accent;$('#stFill').value=studio.fill;$('#stLogo').value=studio.logo;
   $('#tpls').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tpl===studio.tpl));$('#coverFillL').style.display=studio.tpl==='cover'?'':'none';renderSlots()}
 [['stHead','head'],['stSub','sub'],['stSmall','small']].forEach(([i,k])=>$('#'+i).addEventListener('input',e=>{studio[k]=e.target.value;studio.edited[k]=1;drawStudio()}));
 [['stZoom','zoom'],['stPos','pos']].forEach(([i,k])=>$('#'+i).addEventListener('input',e=>{studio[k]=+e.target.value;drawStudio()}));
 $('#stAccent').onchange=e=>{studio.accent=e.target.value;drawStudio()};
 $('#stFill').onchange=e=>{studio.fill=e.target.value;drawStudio()};
-$('#stLogo').onchange=e=>{studio.logo=e.target.checked;drawStudio()};
+$('#stLogo').onchange=e=>{studio.logo=e.target.value;drawStudio()};
+$('#logoFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(!assets){toast('Uploading the logo needs edit access');return}
+  try{toast('Uploading logo…');const r=await assets.upload(f);await put('settings','brand',{...(D.settings.get('brand')||{}),logoId:r.id,logoName:f.name});studio.logo='upload';$('#stLogo').value='upload';toast('Logo saved for the team')}catch(e){toast(e.code==='unsupported_type'?e.message:'Upload failed: '+(e.message||e.code))}};
 function renderSlots(){const n=TPL[studio.tpl].slots;
   $('#slotLabel').textContent=n>1?`Photos (${n})`:'Photo';
   $('#slots').innerHTML=Array.from({length:n},(_,i)=>{const m=getMedia(studio.photos[i]);return `<button class="slot${i===studio.slot?' act':''}" data-slot="${i}" aria-label="Photo slot ${i+1}">${m?`<img src="${esc(murl(m))}" alt="">`:i+1}</button>`}).join('');
@@ -630,14 +664,29 @@ function cover(x,img,dx,dy,dw,dh,zoom=1,pos=.5){const iw=img&&(img.videoWidth||i
   const s=Math.max(dw/iw,dh/ih)*zoom;const w=iw*s,h=ih*s;
   const ox=(dw-w)*(w>dw?pos:.5),oy=(dh-h)*(h>dh?pos:.5);x.save();x.beginPath();x.rect(dx,dy,dw,dh);x.clip();x.drawImage(img,dx+ox,dy+oy,w,h);x.restore()}
 function fitLines(x,lines,family,maxW,maxSize,minSize=40,wt=''){let s=maxSize;for(;s>minSize;s-=4){x.font=`${wt} ${s}px ${family}`;if(lines.every(l=>x.measureText(l).width<=maxW))break}return s}
-function drawFlower(x,cx,cy,r,a=1){x.save();x.globalAlpha=a;x.translate(cx,cy);const g=x.createLinearGradient(-r,0,r,0);g.addColorStop(0,'#e3262f');g.addColorStop(1,'#ff7a1a');x.fillStyle=g;
-  for(let i=0;i<6;i++){x.save();x.rotate(i*Math.PI/3);x.beginPath();x.ellipse(0,-r*.48,r*.3,r*.48,0,0,Math.PI*2);x.fill();x.restore()}x.fillStyle='#E5F674';x.beginPath();x.arc(0,0,r*.24,0,Math.PI*2);x.fill();x.restore()}
+let brandImg=null;
+function logoInk(kind,bg){const c={yellow:'#E5F674',blue:'#66C7FF',white:'#ffffff',dark:'#0b0b0c'}[kind];if(c&&bg&&c.toLowerCase()===bg.toLowerCase())return '#0b0b0c';return c||'grad'}
+const MASK={flower:'brand/pccm-flower.png',wm:'brand/pccm-wordmark.png'};
+const tintCache=new Map();
+function tinted(src,ink,w,h){const im=imgReady.get(src);if(!im)return null;w=Math.round(w);h=Math.round(h);const k=src+ink+w+'x'+h;if(tintCache.has(k))return tintCache.get(k);
+  const c=document.createElement('canvas');c.width=w;c.height=h;const t=c.getContext('2d');t.drawImage(im,0,0,w,h);t.globalCompositeOperation='source-in';
+  if(ink==='grad'){const g=t.createLinearGradient(0,0,w,0);g.addColorStop(0,'#e3262f');g.addColorStop(1,'#ff7a1a');t.fillStyle=g}else t.fillStyle=ink;t.fillRect(0,0,w,h);
+  if(tintCache.size>40)tintCache.clear();tintCache.set(k,c);return c}
+function drawFlower(x,cx,cy,r,a=1,kind,bg){kind=kind||(typeof studio!=='undefined'?studio.logo:'yellow');if(kind==='none')return;
+  x.save();x.globalAlpha=a;
+  if(kind==='upload'){if(brandImg){const s=Math.min(2*r/brandImg.width,2*r/brandImg.height);x.drawImage(brandImg,cx-brandImg.width*s/2,cy-brandImg.height*s/2,brandImg.width*s,brandImg.height*s)}x.restore();return}
+  const wm=kind.startsWith('wm-');const ink=logoInk(wm?kind.slice(3):kind,bg);const src=wm?MASK.wm:MASK.flower;const im=imgReady.get(src);
+  if(im){let w,h;if(wm){w=r*4.2;h=w*im.height/im.width;const W=x.canvas.width;cx=Math.min(Math.max(cx,w/2+40),W-w/2-40)}else{h=2*r;w=h*im.width/im.height}
+    const t=tinted(src,ink,w,h);if(t)x.drawImage(t,cx-w/2,cy-h/2)}
+  else{const s=2*r/80;x.translate(cx-41.5*s,cy-42*s);x.scale(s,s);if(ink==='grad'){const g=x.createLinearGradient(2,0,81,0);g.addColorStop(0,'#e3262f');g.addColorStop(1,'#ff7a1a');x.fillStyle=g}else x.fillStyle=ink;x.fill(FLOWER,'evenodd')}
+  x.restore()}
+loadImg(MASK.flower);loadImg(MASK.wm);
 function grain(x,w,h,a){x.save();x.globalAlpha=a;x.globalCompositeOperation='overlay';x.fillStyle=x.createPattern(noise,'repeat');x.fillRect(0,0,w,h);x.restore()}
 const BEB='"Bebas Neue", Impact, sans-serif',PIX='Silkscreen, monospace';
 let drawN=0;
 async function drawStudio(){
   const my=++drawN;tplDefaults();const t=TPL[studio.tpl];const cv=$('#stCanvas');
-  await Promise.all([document.fonts.load('100px "Bebas Neue"'),document.fonts.load('40px Silkscreen'),document.fonts.load('700 40px Silkscreen')]).catch(()=>{});
+  await Promise.all([loadImg(MASK.flower),loadImg(MASK.wm),document.fonts.load('100px "Bebas Neue"'),document.fonts.load('40px Silkscreen'),document.fonts.load('700 40px Silkscreen')]).catch(()=>{});
   const imgs=await Promise.all(Array.from({length:t.slots},(_,i)=>{const m=getMedia(studio.photos[i]);return loadImg(m&&murl(m))}));
   if(my!==drawN)return;
   cv.width=t.w;cv.height=t.h;cv.classList.toggle('round',studio.tpl==='cover');
@@ -654,7 +703,7 @@ async function drawStudio(){
     let yy=by+40+s*.86;lines.forEach(l=>{x.font=`${s}px ${BEB}`;x.fillText(l,60,yy);yy+=s*.9});
     if(studio.sub){x.font=`64px ${BEB}`;const sw=x.measureText(studio.sub).width;x.fillStyle='#0b0b0c';x.fillRect(60,by-50,sw+40,84);x.fillStyle='#E5F674';x.fillText(studio.sub,80,by+16)}
     if(studio.small){x.font=`500 30px Archivo, sans-serif`;x.fillStyle=studio.accent==='grad'?'#fff':'#0b0b0c';x.fillText(studio.small,60,H-50)}
-    if(studio.logo)drawFlower(x,W-110,H-110,70);
+    drawFlower(x,W-110,H-110,70,1,studio.logo,studio.accent==='blue'?'#66C7FF':studio.accent==='yellow'?'#E5F674':null);
     grain(x,W,H,.08);
   }else if(studio.tpl==='collage'){
     x.fillStyle='#0d0d0e';x.fillRect(0,0,W,H);grain(x,W,H,.12);
@@ -664,11 +713,11 @@ async function drawStudio(){
       cover(x,imgs[i],-pw/2+22,-ph/2+22,pw-44,ph-44,studio.zoom,studio.pos);
       if(i%2===0){x.fillStyle='#E5F674bb';x.save();x.rotate(-.1);x.fillRect(-70,-ph/2-26,140,44);x.restore()}
       x.restore()});
-    const lines=head.length?head:[' '];const s=fitLines(x,lines,BEB,W-120,lines.length>1?150:180);
+    const lines=head.length?head:[' '];const s=fitLines(x,lines,BEB,studio.logo==='none'?W-120:W-340,lines.length>1?150:180);
     x.fillStyle=accentFill(x,60,0,W-60,0,studio.accent);let yy=H-90-(lines.length-1)*s*.88;lines.forEach(l=>{x.font=`${s}px ${BEB}`;x.fillText(l,60,yy);yy+=s*.88});
     if(studio.sub){x.font=`56px ${BEB}`;x.fillStyle='#f4f1ea';x.fillText(studio.sub,62,H-90-(lines.length-1)*s*.88-s*.85)}
-    if(studio.small){x.font='500 28px Archivo, sans-serif';x.fillStyle='#a7a39b';x.textAlign='right';x.fillText(studio.small,W-60,H-40);x.textAlign='left'}
-    if(studio.logo)drawFlower(x,W-90,90,54);
+    if(studio.small){x.font='500 28px Archivo, sans-serif';x.fillStyle='#a7a39b';x.textAlign='right';x.fillText(studio.small,W-60,H-44);x.textAlign='left'}
+    drawFlower(x,W-100,H-150,studio.logo.startsWith('wm-')?40:58);
   }else if(studio.tpl==='flash'){
     x.fillStyle='#000';x.fillRect(0,0,W,H);
     x.save();x.filter='contrast(1.35) brightness(1.12) saturate(1.25)';cover(x,imgs[0],0,0,W,H,studio.zoom,studio.pos);x.restore();
@@ -681,7 +730,7 @@ async function drawStudio(){
     const d=new Date();const stamp=`'${String(d.getFullYear()).slice(2)} ${pad(d.getMonth()+1)} ${pad(d.getDate())}`;
     x.font=`400 46px ${PIX}`;x.fillStyle='#ff7a1a';x.shadowColor='#ff3b0f';x.shadowBlur=14;x.textAlign='right';x.fillText(stamp,W-70,H-150);x.shadowBlur=0;x.textAlign='left';
     if(studio.small){x.font='400 32px '+PIX;x.fillStyle='#f4f1ea';x.fillText(studio.small,90,H-150)}
-    if(studio.logo)drawFlower(x,120,150,60,.95);
+    drawFlower(x,120,150,60,.95);
   }else{
     const f=studio.fill;
     if(f==='photo'){cover(x,imgs[0],0,0,W,H,studio.zoom,studio.pos);x.fillStyle='#0008';x.fillRect(0,0,W,H)}
@@ -689,10 +738,9 @@ async function drawStudio(){
     grain(x,W,H,.1);
     const ink=f==='blue'||f==='yellow'?'#0b0b0c':'#ffffff';
     const label=(studio.head||'').trim();
-    if(studio.logo){
-      if(f==='grad'){x.save();x.translate(W/2,label?H*.4:H/2);const r=label?190:260;x.fillStyle='#fff';for(let i=0;i<6;i++){x.save();x.rotate(i*Math.PI/3);x.beginPath();x.ellipse(0,-r*.48,r*.3,r*.48,0,0,Math.PI*2);x.fill();x.restore()}x.fillStyle='#E5F674';x.beginPath();x.arc(0,0,r*.24,0,Math.PI*2);x.fill();x.restore()}
-      else drawFlower(x,W/2,label?H*.4:H/2,label?190:260)}
-    if(label){x.fillStyle=ink;x.textAlign='center';const s=fitLines(x,[label],BEB,W*.62,studio.logo?200:300);x.font=`${s}px ${BEB}`;x.fillText(label,W/2,studio.logo?H*.74:H/2+s*.34);x.textAlign='left'}
+    const has=studio.logo!=='none';const bgc=f==='blue'?'#66C7FF':f==='yellow'?'#E5F674':null;
+    if(has)drawFlower(x,W/2,label?H*.4:H/2,label?190:260,1,studio.logo==='grad'&&f==='grad'?'white':studio.logo,bgc);
+    if(label){x.fillStyle=ink;x.textAlign='center';const s=fitLines(x,[label],BEB,W*.62,has?200:300);x.font=`${s}px ${BEB}`;x.fillText(label,W/2,has?H*.74:H/2+s*.34);x.textAlign='left'}
   }
 }
 async function studioBlob(){await drawStudio();return new Promise(r=>$('#stCanvas').toBlob(r,'image/png'))}
@@ -739,7 +787,7 @@ const rcv=$('#rCanvas'),rx=rcv.getContext('2d');
 function drawReelFrame(t){
   const W=rcv.width,H=rcv.height;const tl=timeline();
   rx.fillStyle='#0b0b0c';rx.fillRect(0,0,W,H);
-  if(!tl.length){drawFlower(rx,W/2,H/2-40,80,.9);rx.fillStyle='#a7a39b';rx.font='22px Archivo, sans-serif';rx.textAlign='center';rx.fillText('Add clips to preview',W/2,H/2+90);rx.textAlign='left';return}
+  if(!tl.length){drawFlower(rx,W/2,H/2-40,80,.9,'yellow');rx.fillStyle='#a7a39b';rx.font='22px Archivo, sans-serif';rx.textAlign='center';rx.fillText('Add clips to preview',W/2,H/2+90);rx.textAlign='left';return}
   let i=tl.findIndex(c=>t<c.start+c.dur);if(i<0)i=tl.length-1;const c=tl[i];const m=getMedia(c.id);const local=Math.min(1,Math.max(0,(t-c.start)/c.dur));
   if(m){if(m.kind==='video'){const v=vidFor(m);if(v.readyState>=2)cover(rx,v,0,0,W,H);else if(!reel.playing)v.addEventListener('loadeddata',()=>!reel.playing&&drawReelFrame(t),{once:true})}
     else{const im=imgReady.get(murl(m));if(im)cover(rx,im,0,0,W,H,1.02+.08*local,.5);else loadImg(murl(m)).then(()=>!reel.playing&&drawReelFrame(t))}}
@@ -886,8 +934,52 @@ function renderCamps(){
 }
 $('#campTabs').onclick=e=>{const b=e.target.closest('[data-ct]');if(!b)return;campSel=b.dataset.ct;$('#campBody').dataset.id='';renderCamps()};
 
+/* =========================================================
+   RESULTS (Windsor.ai connector)
+   ========================================================= */
+let mcp=null,wsName=null,rsBusy=false;
+const WS=['Windsor ai for Social Media','Windsor.ai for Social Media'];
+const IGT={IMAGE:'Photo',CAROUSEL_ALBUM:'Carousel',VIDEO:'Reel',REEL:'Reel'};
+const n0=v=>Number(v)||0;
+async function wsServer(){if(wsName)return wsName;const l=await mcp.listTools();const sv=l.servers.find(x=>WS.includes(x.server)||/windsor/i.test(x.server));if(!sv)throw {code:'server_not_connected'};wsName=sv.server;return wsName}
+async function wsData(input){const name=await wsServer();for(let i=0;i<8;i++){const r=await mcp.callTool(name,'get_data',input);const pl=r.payload;
+    if(pl&&pl.status==='pending'){$('#rsState').textContent='Windsor is preparing the report…';await new Promise(z=>setTimeout(z,15000));continue}
+    if(pl&&pl.error)throw {code:'tool_error',message:pl.error};return pl&&pl.data||[]}throw {code:'pending',message:'Still preparing; try Refresh in a minute'}}
+function rsMsg(e){const c=e&&e.code;if(c==='server_not_connected'||c==='selection_required')return 'Windsor.ai isn’t connected for you. Add it in claude.ai Settings → Connectors.';
+  if(c==='needs_reauth')return 'Reconnect Windsor.ai in claude.ai Settings → Connectors.';if(c==='not_in_manifest'||c==='approval_required')return 'The lab needs your OK to read Instagram through Windsor.ai. Press Refresh to allow it.';
+  const m=String(e&&e.message||'');if(/30 days/.test(m))return 'Windsor’s trial only covers the last 30 days. Pick a shorter range or upgrade Windsor.';return 'Couldn’t load results: '+(m||c||'unknown error')}
+async function loadResults(){
+  if(rsBusy)return;if(!mcp){$('#rsState').textContent='Results need the Windsor.ai connector, available when you open the lab in claude.ai.';return}
+  rsBusy=true;$('#rsRefresh').disabled=true;$('#rsState').textContent='Loading from Instagram…';
+  const acct=['17841407646393882'];const range=$('#rsRange').value;
+  try{
+    const [prof,media]=await Promise.all([
+      wsData({connector:'instagram',accounts:acct,fields:['followers_count','media_count'],date_preset:'last_3dT'}),
+      wsData({connector:'instagram',accounts:acct,fields:['timestamp','media_type','media_caption','media_like_count','media_comments_count','media_reach','media_permalink'],date_preset:range})]);
+    const pr=prof[0]||{};const ps=media.filter(m=>m.timestamp).sort((a,b)=>n0(b.media_reach)-n0(a.media_reach));
+    const avg=k=>ps.length?Math.round(ps.reduce((t,m)=>t+n0(m[k]),0)/ps.length):0;
+    $('#rsStats').innerHTML=[[pr.followers_count,'followers'],[ps.length,'posts in range'],[avg('media_reach'),'average reach'],[avg('media_like_count'),'average likes']].map(([v,l])=>`<div class="stat"><b>${esc(v??'—')}</b><span class="small muted">${l}</span></div>`).join('');
+    const max=Math.max(1,...ps.map(m=>n0(m.media_reach)));
+    $('#rsPosts').innerHTML=ps.length?ps.map(m=>{const d=new Date(m.timestamp);const link=/^https:\/\//.test(m.media_permalink||'')?m.media_permalink:'';
+      return `<a class="item" ${link?`href="${esc(link)}" target="_blank" rel="noopener"`:''} style="text-decoration:none;color:inherit"><span class="when">${d.getDate()}<small>${MON[d.getMonth()]}</small></span><span class="txt"><div>${esc((m.media_caption||'No caption').split('\n')[0])}</div>
+      <div class="hbar" style="grid-template-columns:minmax(0,1fr) auto;margin:4px 0 0"><i style="width:${n0(m.media_reach)/max*100}%"></i><span class="small muted">${n0(m.media_reach)} reach · ${n0(m.media_like_count)} likes · ${n0(m.media_comments_count)} comments · ${esc(IGT[m.media_type]||m.media_type||'')}</span></div></span></a>`}).join(''):'<div class="empty small">No posts in this range.</div>';
+    const by={};ps.forEach(m=>{const t=IGT[m.media_type]||'Other';(by[t]=by[t]||[]).push(n0(m.media_reach))});
+    const rows=Object.entries(by).map(([t,a])=>[t,Math.round(a.reduce((x,y)=>x+y,0)/a.length),a.length]).sort((a,b)=>b[1]-a[1]);const mx=Math.max(1,...rows.map(x=>x[1]));
+    $('#rsTypes').innerHTML=rows.length?rows.map(([t,v,c])=>`<div class="hbar"><span>${t} <span class="muted small">(${c})</span></span><i style="width:${v/mx*100}%"></i><span>${v}</span></div>`).join(''):'<p class="small muted" style="margin:0">Nothing to compare yet.</p>';
+    $('#rsState').textContent=`Live from @paradigmchurch_cm via Windsor.ai · loaded ${new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}`;
+  }catch(e){$('#rsState').textContent=rsMsg(e)}
+  rsBusy=false;$('#rsRefresh').disabled=false}
+$('#rsRefresh').onclick=loadResults;$('#rsRange').onchange=loadResults;
+function renderQueue(){const q=sorted('posts','date').filter(p=>p.status==='queued');
+  $('#rsQueue').innerHTML=q.length?q.map(itemHtml).join(''):'<p class="small muted" style="margin:0">Nothing queued. Approve a post, then choose Publish to Instagram.</p>';$('#rsCopyQ').disabled=!q.length}
+$('#rsCopyQ').onclick=()=>{const q=sorted('posts','date').filter(p=>p.status==='queued');
+  copy('Publish these queued posts from Social Media Lab to @paradigmchurch_cm (ask me before each one):\n\n'+q.map(p=>`• ${p.title||'Untitled'} (${FORMATS[p.format]}, planned ${p.date})\n  Files: ${(p.media||[]).map(id=>(D.media.get(id)||{}).name).filter(Boolean).join(', ')||'none attached'}\n  Caption: ${p.caption||'(none)'}`).join('\n\n'))};
+let rsLoaded=false;
+
 /* ---------- render all ---------- */
-function renderAll(){renderCal();renderLib();renderSlots();renderReel();renderCaps();renderCamps();
+function brandSync(){const b=D.settings.get('brand');const el=$('#logoState');
+  if(b&&b.logoId){const u='/_blob/'+b.logoId;loadImg(u).then(i=>{if(i&&brandImg!==i){brandImg=i;if(location.hash==='#studio')drawStudio()}});if(el)el.textContent=b.logoName||'Logo uploaded'}}
+function renderAll(){brandSync();renderQueue();renderCal();renderLib();renderSlots();renderReel();renderCaps();renderCamps();
   if($('#postDlg').open&&editing)renderPick();}
 
 /* ---------- boot ---------- */
@@ -897,6 +989,7 @@ setSave(false,'Saved in this browser');
   const use=n=>window.claude&&window.claude.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
   use('assets').then(a=>{assets=a;if(!a)$('#libNote').textContent+=' Uploads are kept for the team only when you can edit the lab; otherwise they last for this visit.'});
   use('downloads').then(d=>downloads=d);
+  use('mcp').then(m=>{mcp=m;if(location.hash==='#results'){rsLoaded=true;loadResults()}});
   use('sample').then(s=>{sample=s;if(!s)$('#cAi').style.display='none'});
   db=await use('db');
   if(!db){setSave(false,'Saved in this browser only');return}
