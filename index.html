@@ -201,6 +201,20 @@ section[data-view].on{display:block}
 .th.audio{display:grid;place-items:center;font-family:"Bebas Neue";font-size:22px;color:var(--yellow);padding:8px;text-align:center}
 .filters{display:flex;gap:6px;flex-wrap:wrap}
 .filters button[aria-pressed=true]{background:var(--ink);color:#111}
+.tagbar{position:sticky;top:64px;z-index:3;display:flex;gap:6px;align-items:center;overflow-x:auto;padding:8px 10px;margin:0 0 14px;background:#120d09;border:2px solid var(--line);scrollbar-width:thin}
+.tagbar button{flex:none;min-height:36px;font-size:12px;white-space:nowrap}
+.tagbar button[aria-pressed=true]{background:var(--yellow);color:#111;border-color:var(--yellow)}
+.tagbar .n,.chips .n{opacity:.65;margin-left:6px}
+.tagbar .tl{flex:none;font-family:var(--pxf);font-size:11px;color:var(--mute);text-transform:uppercase;padding-right:4px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.th .ck{position:absolute;left:6px;top:6px;width:28px;height:28px;background:#000b;border:2px solid #fff;display:grid;place-items:center;font:700 16px/1 Archivo,sans-serif;color:#111}
+.th.picked{border-color:var(--yellow)}
+.th.picked .ck{background:var(--yellow);border-color:var(--yellow)}
+.th.picked img,.th.picked video{opacity:.78}
+.selecting .th{cursor:copy}
+.th .tg{position:absolute;right:6px;bottom:6px;max-width:72%;font-family:var(--pxf);font-size:10px;background:#000c;color:#f4f1ea;padding:2px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#libDetail{position:sticky;top:124px;max-height:calc(100vh - 230px);overflow:auto}
+@media(max-width:900px){#libDetail{position:static;max-height:none}}
 
 /* studio */
 .studio{display:grid;grid-template-columns:360px minmax(0,1fr);gap:20px;align-items:start}
@@ -568,11 +582,15 @@ input,select,textarea{font-family:Archivo,system-ui,sans-serif;text-transform:no
     <input id="libFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm" multiple hidden>
     <p class="small" style="margin:10px 0 0" id="libNote">JPG, PNG, WebP, GIF, MP4 and WebM, up to 32 MB each. iPhone HEIC and MOV files need converting first (share them as “Most Compatible”).</p>
   </div>
-  <div class="row" style="margin:16px 0">
+  <div class="row" style="margin:16px 0 10px">
     <div class="filters" id="libFilters"></div>
     <div class="sp"></div>
     <span class="small muted" id="libCount"></span>
+    <button class="sm" id="libSelAll" hidden>Select all shown</button>
+    <button class="sm y" id="libSelBtn" aria-pressed="false">Select</button>
   </div>
+  <div class="tagbar" id="libTags" role="toolbar" aria-label="Filter by tag"></div>
+  <datalist id="tagList"></datalist>
   <div class="grid2">
     <div class="thumbs" id="libGrid"></div>
     <aside class="card" id="libDetail"><p class="muted small" style="margin:0">Pick a photo or video to tag it, rename it or send it to the studio.</p></aside>
@@ -880,7 +898,7 @@ function route(){routing=routing.then(async()=>{
   if(prev==='lab'){await tween(fitBox(ZB[v]));showView(v);return}
   showView(v);tween(fitBox(ZB[v]),500)})}
 $('#backLab').onclick=()=>{location.hash='lab'};
-addEventListener('keydown',e=>{if(e.key==='Escape'&&curView!=='lab'&&!document.querySelector('dialog[open]'))location.hash='lab'});
+addEventListener('keydown',e=>{if(e.key!=='Escape'||curView==='lab'||document.querySelector('dialog[open]'))return;if(curView==='library'&&libSelMode){setSelMode(false);return}location.hash='lab'});
 addEventListener('hashchange',route);
 
 /* =========================================================
@@ -966,7 +984,7 @@ function renderPick(){const ms=allMedia().filter(m=>m.kind!=='audio');
 /* =========================================================
    LIBRARY
    ========================================================= */
-let libF='all',libSel=null;
+let libF='all',libSel=null,libTag='',libSelMode=false,libLast=null;const libPick=new Set();
 const LF={all:'All',image:'Photos',video:'Videos',graphic:'Graphics'};
 $('#libFilters').innerHTML=Object.entries(LF).map(([k,v])=>`<button class="sm" data-lf="${k}" aria-pressed="${k==='all'}">${v}</button>`).join('');
 $('#libFilters').onclick=e=>{const b=e.target.closest('[data-lf]');if(!b)return;libF=b.dataset.lf;$('#libFilters').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderLib()};
@@ -976,14 +994,68 @@ const drop=$('#drop');
 ['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add('over')}));
 ['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('over')}));
 drop.addEventListener('drop',e=>addFiles(e.dataTransfer.files));
+const normTag=t=>String(t).trim().toLowerCase().replace(/\s+/g,' ').slice(0,40);
+function allTags(){const c=new Map();allMedia().forEach(m=>(m.tags||[]).forEach(t=>c.set(t,(c.get(t)||0)+1)));return [...c].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))}
+function libShown(){const q=$('#libSearch').value.toLowerCase().trim();
+  return allMedia().filter(m=>{const tg=m.tags||[];return (libF==='all'||m.kind===libF)&&(!libTag||(libTag==='UNTAGGED'?!tg.length:tg.includes(libTag)))&&(!q||(m.name+' '+tg.join(' ')).toLowerCase().includes(q))})}
+function renderTagBar(){const tags=allTags();const none=allMedia().filter(m=>!(m.tags||[]).length).length;
+  if(libTag&&libTag!=='UNTAGGED'&&!tags.some(([t])=>t===libTag))libTag='';if(libTag==='UNTAGGED'&&!none)libTag='';
+  $('#libTags').innerHTML=`<span class="tl">Tags</span><button class="sm" data-tg="" aria-pressed="${!libTag}">Everything</button>`+
+    tags.map(([t,n])=>`<button class="sm" data-tg="${esc(t)}" aria-pressed="${libTag===t}">${esc(t)}<span class="n">${n}</span></button>`).join('')+
+    (none?`<button class="sm ghost" data-tg="UNTAGGED" aria-pressed="${libTag==='UNTAGGED'}">Untagged<span class="n">${none}</span></button>`:'')+
+    (!tags.length?'<span class="tl" style="text-transform:none">Tag photos to sort them here</span>':'');
+  $('#tagList').innerHTML=tags.map(([t])=>`<option value="${esc(t)}">`).join('')}
+$('#libTags').onclick=e=>{const b=e.target.closest('[data-tg]');if(!b)return;libTag=b.dataset.tg;renderLib()};
 function renderLib(){
-  const q=$('#libSearch').value.toLowerCase().trim();
-  const ms=allMedia().filter(m=>(libF==='all'||m.kind===libF)&&(!q||(m.name+' '+(m.tags||[]).join(' ')).toLowerCase().includes(q)));
+  renderTagBar();
+  const ms=libShown();
+  for(const id of [...libPick])if(!getMedia(id))libPick.delete(id);
   $('#libCount').textContent=ms.length+' item'+(ms.length===1?'':'s');
-  $('#libGrid').innerHTML=ms.length?ms.map(m=>`<button class="th${libSel===m.id?' sel':''}" data-lm="${esc(m.id)}" aria-label="${esc(m.name)}">${thumbHtml(m)}</button>`).join(''):`<div class="empty" style="grid-column:1/-1">No photos yet. Drop in shots from large group, retreats and the last mission trip, and they’ll be ready for graphics and reels.</div>`;
-  renderLibDetail();
+  $('#libSelBtn').textContent=libSelMode?'Done':'Select';$('#libSelBtn').setAttribute('aria-pressed',libSelMode);$('#libSelAll').hidden=!libSelMode;
+  $('#libGrid').classList.toggle('selecting',libSelMode);
+  $('#libGrid').innerHTML=ms.length?ms.map(m=>{const on=libPick.has(m.id);const tg=m.tags||[];
+    return `<button class="th${!libSelMode&&libSel===m.id?' sel':''}${on?' picked':''}" data-lm="${esc(m.id)}" aria-label="${esc(m.name)}"${libSelMode?` aria-pressed="${on}"`:''}>${thumbHtml(m)}${libSelMode?`<span class="ck">${on?'✓':''}</span>`:''}${tg.length?`<span class="tg">${esc(tg[0])}${tg.length>1?' +'+(tg.length-1):''}</span>`:''}</button>`}).join(''):
+    allMedia().length?`<div class="empty" style="grid-column:1/-1">Nothing matches. Pick another tag or clear the search.</div>`:`<div class="empty" style="grid-column:1/-1">No photos yet. Drop in shots from large group, retreats and the last mission trip, and they’ll be ready for graphics and reels.</div>`;
+  libSelMode?renderBulk():renderLibDetail();
 }
-$('#libGrid').onclick=e=>{const b=e.target.closest('[data-lm]');if(!b)return;libSel=b.dataset.lm;renderLib()};
+function setSelMode(on){libSelMode=on;if(!on){libPick.clear();libLast=null}$('#libDetail').dataset.id='';renderLib()}
+$('#libSelBtn').onclick=()=>setSelMode(!libSelMode);
+$('#libSelAll').onclick=()=>{libShown().forEach(m=>libPick.add(m.id));renderLib()};
+$('#libGrid').onclick=e=>{const b=e.target.closest('[data-lm]');if(!b)return;const id=b.dataset.lm;
+  if(libSelMode||e.shiftKey||e.metaKey||e.ctrlKey){libSelMode=true;
+    if(e.shiftKey&&libLast){const ids=libShown().map(m=>m.id);const a=ids.indexOf(libLast),z=ids.indexOf(id);if(a>=0&&z>=0){const [lo,hi]=a<z?[a,z]:[z,a];ids.slice(lo,hi+1).forEach(x=>libPick.add(x))}}
+    else if(libPick.has(id))libPick.delete(id);else libPick.add(id);
+    libLast=id;renderLib();return}
+  libSel=id;renderLib()};
+function retag(ids,fn){let n=0;const writes=[];
+  ids.forEach(id=>{const cur=D.media.get(id)||session.get(id);if(!cur)return;const before=cur.tags||[];const tags=[...new Set(fn(before).map(normTag).filter(Boolean))];
+    if(tags.join('\n')===before.join('\n'))return;n++;
+    if(session.has(id)){session.set(id,{...cur,tags});return}
+    const obj={...cur,tags,updated:new Date().toISOString()};D.media.set(id,obj);writes.push([id,obj])});
+  if(db)writes.forEach(([id,obj])=>write('media',id,()=>db.collection('media').doc(id).set(obj)));else localSave();
+  renderAll();return n}
+function renderBulk(){const el=$('#libDetail');const ids=[...libPick];const n=ids.length;
+  const inp=$('#bkTag');const keep=inp&&document.activeElement===inp?{v:inp.value,s:inp.selectionStart}:inp?{v:inp.value}:null;
+  const have=new Map();ids.forEach(id=>((getMedia(id)||{}).tags||[]).forEach(t=>have.set(t,(have.get(t)||0)+1)));
+  const others=allTags().map(([t])=>t).filter(t=>(have.get(t)||0)<n).slice(0,14);
+  el.dataset.id='';
+  el.innerHTML=`<h3>${n?`${n} selected`:'Pick photos to tag'}</h3>
+  <p class="small muted" style="margin:4px 0 12px">${n?'Add a tag to all of them at once.':'Tap photos to select them. Shift-click selects everything between two photos.'}</p>
+  <div class="fields">
+    <label>New tag<input id="bkTag" list="tagList" placeholder="fall retreat, worship" autocomplete="off"></label>
+    <button class="go" id="bkAdd"${n?'':' disabled'}>Tag ${n||''} ${n===1?'item':'items'}</button>
+    ${n&&others.length?`<div><div class="small muted" style="margin-bottom:6px">Or add a tag you already use</div><div class="chips">${others.map(t=>`<button class="sm" data-add="${esc(t)}">+ ${esc(t)}</button>`).join('')}</div></div>`:''}
+    ${have.size?`<div><div class="small muted" style="margin-bottom:6px">On the selected items (tap to remove)</div><div class="chips">${[...have].sort((a,b)=>b[1]-a[1]).map(([t,c])=>`<button class="sm ghost" data-rm="${esc(t)}" aria-label="Remove ${esc(t)} from ${c}">${esc(t)}<span class="n">${c===n?'all':c}</span> ×</button>`).join('')}</div></div>`:''}
+    <div class="row"><button class="sm ghost" id="bkClear"${n?'':' disabled'}>Clear selection</button><span class="sp"></span><button class="sm" id="bkDone">Done</button></div>
+  </div>`;
+  const i2=$('#bkTag');if(keep){i2.value=keep.v;if(keep.s!=null){i2.focus();i2.setSelectionRange(keep.s,keep.s)}}
+  const add=tags=>{if(!n)return;const c=retag(ids,b=>[...b,...tags]);toast(c?`Tagged ${c} ${c===1?'item':'items'}: ${tags.join(', ')}`:'They already have that tag')};
+  $('#bkAdd').onclick=()=>{const tags=$('#bkTag').value.split(',').map(normTag).filter(Boolean);if(!tags.length){toast('Type a tag first');$('#bkTag').focus();return}$('#bkTag').value='';add(tags)};
+  $('#bkTag').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#bkAdd').click()}};
+  el.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>add([b.dataset.add]));
+  el.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{const t=b.dataset.rm;const c=retag(ids,x=>x.filter(y=>y!==t));toast(`Removed “${t}” from ${c} ${c===1?'item':'items'}`,()=>retag(ids,x=>[...x,t]))});
+  $('#bkClear').onclick=()=>{libPick.clear();libLast=null;renderLib()};
+  $('#bkDone').onclick=()=>setSelMode(false)}
 function renderLibDetail(){
   const m=libSel&&getMedia(libSel);const el=$('#libDetail');
   if(m&&el.dataset.id===m.id&&el.contains(document.activeElement)&&document.activeElement.matches('input'))return;el.dataset.id=m?m.id:'';
@@ -995,7 +1067,7 @@ function renderLibDetail(){
   ${m.local?'<p class="small muted" style="margin:0">This file is only here for this visit.</p>':''}
   <div class="small muted">${used.length?'In posts: '+used.map(p=>esc(p.title||'Untitled')).join(', '):'Not used in a post yet'}</div>
   <div class="row">${m.kind!=='video'?'<button class="sm go" id="ldStudio">Make graphic</button>':''}<button class="sm" id="ldReel">Add to reel</button>${m.kind!=='video'?'':''}<span class="sp"></span>${m.local?'':'<button class="sm ghost" id="ldDel">Delete</button>'}</div></div>`;
-  const saveMeta=()=>{if(m.local)return;const cur=D.media.get(m.id);if(!cur)return;const name=$('#ldName').value.trim()||cur.name;const tags=$('#ldTags').value.split(',').map(s=>s.trim()).filter(Boolean);
+  const saveMeta=()=>{if(m.local)return;const cur=D.media.get(m.id);if(!cur)return;const name=$('#ldName').value.trim()||cur.name;const tags=[...new Set($('#ldTags').value.split(',').map(normTag).filter(Boolean))];
     if(name!==cur.name||tags.join()!==(cur.tags||[]).join())put('media',m.id,{...cur,name,tags})};
   $('#ldName').onchange=saveMeta;$('#ldTags').onchange=saveMeta;
   $('#ldStudio')&&($('#ldStudio').onclick=()=>{studio.photos[studio.slot]=m.id;location.hash='studio';drawStudio()});
