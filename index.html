@@ -291,6 +291,20 @@ input[type=color]{padding:4px;height:44px}
 
 dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:0;width:min(720px,calc(100vw - 24px));max-height:calc(100vh - 24px)}
 dialog::backdrop{background:#000b}
+.drivebtn{margin-left:8px;vertical-align:middle}
+#driveDlg{width:min(820px,calc(100vw - 24px))}
+.dvtabs button[aria-pressed=true]{background:var(--yellow);color:#111;border-color:var(--yellow)}
+.dvlist{max-height:min(52vh,460px);overflow:auto;border:2px solid var(--line);background:#0e0e10}
+.drow{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:left;padding:10px 12px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;cursor:pointer;clip-path:none;min-height:0;text-transform:none;letter-spacing:0}
+.drow:hover,.drow:focus-visible{background:#1c1c20}
+.drow[aria-pressed=true]{background:#2a2d12}
+.drow[disabled]{opacity:.45;cursor:not-allowed}
+.drow .ic{width:24px;height:24px;display:grid;place-items:center;border:2px solid var(--mute);font-size:13px}
+.drow[aria-pressed=true] .ic{background:var(--yellow);border-color:var(--yellow);color:#111}
+.drow.fold .ic{border-color:var(--blue);color:var(--blue)}
+.drow .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.drow .mt{font-size:12px;color:var(--mute);white-space:nowrap}
+.dvlist .more{display:block;margin:10px auto}
 dialog form{padding:20px;display:grid;gap:14px}
 .dh{display:flex;align-items:center;gap:10px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#111;padding:10px 12px 10px 18px;border-radius:999px;display:none;align-items:center;gap:10px;z-index:99;box-shadow:0 10px 30px #0008;max-width:calc(100vw - 24px)}
@@ -583,6 +597,7 @@ input,select,textarea{font-family:Archivo,system-ui,sans-serif;text-transform:no
   <div class="drop" id="drop">
     <p style="margin:0 0 10px">Drop ministry photos and videos here, or</p>
     <label for="libFile" style="display:inline-block"><span class="tag t-promo" style="padding:10px 18px;font-size:15px;cursor:pointer">Choose files</span></label>
+    <button type="button" class="drivebtn" id="driveBtn">From Google Drive</button>
     <input id="libFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm" multiple hidden>
     <p class="small" style="margin:10px 0 0" id="libNote">JPG, PNG, WebP, GIF, MP4 and WebM, up to 32 MB each. iPhone HEIC and MOV files need converting first (share them as “Most Compatible”).</p>
   </div>
@@ -791,6 +806,14 @@ input,select,textarea{font-family:Archivo,system-ui,sans-serif;text-transform:no
 
 
 <dialog id="postDlg"><form method="dialog" id="postForm"></form></dialog>
+<dialog id="driveDlg" aria-labelledby="dvTitle"><form method="dialog" id="driveForm">
+  <div class="row"><h3 id="dvTitle" style="margin:0">Google Drive</h3><span class="sp"></span><button class="sm ghost" value="close" aria-label="Close">×</button></div>
+  <div class="row dvtabs" role="toolbar" aria-label="Where to look"><button type="button" class="sm" data-dv="recent">Recent photos</button><button type="button" class="sm" data-dv="root">My Drive</button><button type="button" class="sm" data-dv="shared">Shared with me</button><span class="sp"></span><input id="dvQ" type="search" placeholder="Search Drive" autocomplete="off" style="max-width:220px"></div>
+  <div class="small muted" id="dvPath"></div>
+  <div id="dvList" class="dvlist" aria-live="polite"></div>
+  <div class="small" id="dvState" aria-live="polite"></div>
+  <div class="row"><span class="small muted" id="dvSel"></span><span class="sp"></span><button type="button" class="go" id="dvAdd" disabled>Add to library</button></div>
+</form></dialog>
 <dialog id="confirmDlg"><form method="dialog"><p id="confirmMsg" style="margin:0"></p><div class="row"><span class="sp"></span><button value="no">Cancel</button><button class="go" value="yes" id="confirmOk">Delete</button></div></form></dialog>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -855,13 +878,13 @@ function thumbHtml(m,extra=''){const u=esc(murl(m));
   if(m.kind==='video')return `<video src="${u}#t=0.5" muted preload="metadata" playsinline></video><span class="k">Video</span>${extra}`;
   return `<img src="${u}" alt="${esc(m.name)}" loading="lazy">${m.kind==='graphic'?'<span class="k">Graphic</span>':''}${extra}`}
 
-async function addFiles(files){
-  const list=[...files];if(!list.length)return;
+async function addFiles(files,extra){
+  const list=[...files];if(!list.length)return 0;
   let n=0;
   for(const f of list){
     const kind=f.type.startsWith('video')?'video':f.type.startsWith('image')?'image':null;
     if(!kind){toast(f.name+' isn’t a photo or video');continue}
-    const rec={name:f.name.replace(/\.[^.]+$/,''),kind,tags:[],added:new Date().toISOString()};
+    const ex=extra&&extra[list.indexOf(f)]||{};const rec={name:f.name.replace(/\.[^.]+$/,''),kind,tags:[],added:new Date().toISOString(),...ex};
     if(assets){
       toast('Uploading '+f.name+'…');
       try{const r=await assets.upload(f);rec.assetId=r.id;await put('media',uid(),rec);n++}
@@ -870,7 +893,7 @@ async function addFiles(files){
   }
   renderAll();
   if(n)toast(assets?`Added ${n} to the library`:`Added ${n} for this visit only: uploads need edit access`);
-}
+  return n}
 
 /* ---------- routing ---------- */
 const VIEWS=['lab','calendar','library','studio','reels','captions','campaigns','results','orders'];
@@ -988,6 +1011,76 @@ function renderPick(){const ms=allMedia().filter(m=>m.kind!=='audio');
 /* =========================================================
    LIBRARY
    ========================================================= */
+/* ---------- Google Drive picker (viewer's Google Drive connector, read-only) ---------- */
+const GD='Google Drive',GD_OK=['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm'],GD_FOLDER='application/vnd.google-apps.folder';
+let dv={view:'recent',q:'',stack:[],files:[],token:null,pick:new Map(),busy:false};
+const gq=t=>"'"+String(t).replace(/\\/g,'\\\\').replace(/'/g,"\\'")+"'";
+const GD_MEDIA="(mimeType contains 'image/' or mimeType contains 'video/')";
+function dvQuery(){const fold=dv.stack[dv.stack.length-1];
+  if(dv.q)return {query:`title contains ${gq(dv.q)} and (${GD_MEDIA} or mimeType = '${GD_FOLDER}') and trashed = false`};
+  if(fold)return {query:`parentId = ${gq(fold.id)} and (${GD_MEDIA} or mimeType = '${GD_FOLDER}') and trashed = false`,orderBy:'modifiedTime desc'};
+  if(dv.view==='root')return {query:`parentId = 'root' and (${GD_MEDIA} or mimeType = '${GD_FOLDER}') and trashed = false`,orderBy:'modifiedTime desc'};
+  if(dv.view==='shared')return {query:`sharedWithMe = true and (${GD_MEDIA} or mimeType = '${GD_FOLDER}') and trashed = false`,orderBy:'modifiedTime desc'};
+  return {query:`${GD_MEDIA} and trashed = false`,orderBy:'modifiedTime desc'}}
+function gdMsg(e){const c=e&&e.code;
+  if(c==='server_not_connected')return 'Google Drive isn’t connected for you. Add it in claude.ai Settings → Connectors, then try again.';
+  if(c==='selection_required')return 'You have more than one Google Drive account connected. Pick the one the lab should use in the prompt Claude shows (reload the lab if it’s gone), then try again.';
+  if(c==='needs_reauth')return 'Reconnect Google Drive in claude.ai Settings → Connectors.';
+  if(c==='not_in_manifest'||c==='approval_required')return 'The lab needs your OK to read Google Drive. Press a tab above to ask again.';
+  if(c==='blocked_by_policy')return 'Google Drive search isn’t available to the lab for your account.';
+  if(c==='held_export')return String(e.message||'')||'Connectors can’t run on this copy of the lab.';
+  if(c==='server_unavailable')return 'Google Drive didn’t answer. Try again in a moment.';
+  return 'Couldn’t reach Google Drive: '+String(e&&e.message||c||'unknown error')}
+const inLib=()=>new Set(allMedia().map(m=>m.driveId).filter(Boolean));
+function dvRender(){const have=inLib();
+  document.querySelectorAll('#driveDlg [data-dv]').forEach(b=>b.setAttribute('aria-pressed',String(!dv.q&&!dv.stack.length&&b.dataset.dv===dv.view)));
+  $('#dvPath').innerHTML=dv.q?`Results for “${esc(dv.q)}”`:dv.stack.length?`<button type="button" class="sm ghost" id="dvUp">‹ Back</button> ${dv.stack.map(f=>esc(f.title)).join(' / ')}`:'';
+  const up=$('#dvUp');if(up)up.onclick=()=>{dv.stack.pop();dvLoad()};
+  const fs=dv.files;
+  $('#dvList').innerHTML=fs.length?fs.map(f=>{const fold=f.mimeType===GD_FOLDER;const mb=(Number(f.fileSize)||0)/1048576;
+    const why=fold?'':have.has(f.id)?'In library':!GD_OK.includes(f.mimeType)?(/heic|heif/i.test(f.mimeType)?'HEIC: convert first':'Type not supported'):mb>32?'Over 32 MB':'';
+    const d=f.modifiedTime?new Date(f.modifiedTime):null;
+    return `<button type="button" class="drow${fold?' fold':''}" data-id="${esc(f.id)}" ${fold?'':`aria-pressed="${dv.pick.has(f.id)}"`} ${why?'disabled':''}>
+      <span class="ic" aria-hidden="true">${fold?'▸':dv.pick.has(f.id)?'✓':''}</span><span class="nm">${esc(f.title||'Untitled')}</span>
+      <span class="mt">${why?esc(why):fold?'Folder':`${f.mimeType.startsWith('video')?'Video · ':''}${mb>=1?mb.toFixed(1)+' MB':Math.max(1,Math.round(mb*1024))+' KB'}${d?' · '+MON[d.getMonth()]+' '+d.getDate()+', '+d.getFullYear():''}`}</span></button>`}).join('')+
+    (dv.token?'<button type="button" class="sm more" id="dvMore">Load more</button>':''):(dv.busy?'':'<p class="small muted" style="padding:14px;margin:0">No photos or videos here.</p>');
+  const more=$('#dvMore');if(more)more.onclick=()=>dvLoad(true);
+  const n=dv.pick.size;$('#dvSel').textContent=n?`${n} selected`:'Tick photos to bring them into the library';
+  $('#dvAdd').disabled=!n||dv.busy;$('#dvAdd').textContent=n?`Add ${n} to library`:'Add to library'}
+async function dvLoad(more){if(!mcp){$('#dvState').textContent='Google Drive works when the lab is open in claude.ai.';return}
+  if(!more){dv.files=[];dv.token=null}
+  dv.busy=true;$('#dvState').textContent='Looking in Google Drive…';dvRender();const seq=dv.seq=(dv.seq||0)+1;
+  try{const r=await mcp.callTool(GD,'search_files',{...dvQuery(),pageSize:40,excludeContentSnippets:true,...(more&&dv.token?{pageToken:dv.token}:{})});
+    if(seq!==dv.seq)return;const pl=r.payload||{};const got=(pl.files||[]).filter(f=>f&&f.id);
+    const seen=new Set(dv.files.map(f=>f.id));dv.files=dv.files.concat(got.filter(f=>!seen.has(f.id)));
+    dv.files.sort((a,b)=>(b.mimeType===GD_FOLDER)-(a.mimeType===GD_FOLDER));dv.token=got.length?pl.nextPageToken||null:null;$('#dvState').textContent=''}
+  catch(e){if(seq!==dv.seq)return;$('#dvState').textContent=gdMsg(e)}
+  dv.busy=false;dvRender()}
+function b64Bytes(b){const s=atob(b.replace(/\s/g,''));const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
+function gdBytes(r){const cs=(r&&r.content)||[];
+  for(const c of cs){if(c&&c.type==='resource'&&c.resource&&typeof c.resource.blob==='string')return {b:c.resource.blob,t:c.resource.mimeType}
+    if(c&&c.type==='image'&&typeof c.data==='string')return {b:c.data,t:c.mimeType}}
+  const cands=[r&&r.structuredContent,r&&r.payload];for(const c of cs)if(c&&c.type==='text')try{cands.push(JSON.parse(c.text))}catch{}
+  for(const j of cands){if(!j||typeof j!=='object')continue;for(const k of ['content','data','base64','blob']){const v=j[k];if(typeof v==='string'&&v.length>64&&/^[A-Za-z0-9+/=\s]+$/.test(v.slice(0,200)))return {b:v,t:j.mimeType}}}
+  return null}
+async function dvAdd(){const items=[...dv.pick.values()];if(!items.length||dv.busy)return;dv.busy=true;dvRender();
+  let ok=0;const fails=[];const tagged=new Set();
+  for(let i=0;i<items.length;i++){const f=items[i];$('#dvState').textContent=`Bringing over ${i+1} of ${items.length}: ${f.title}…`;
+    try{const r=await mcp.callTool(GD,'download_file_content',{fileId:f.id},{cache:false});const got=gdBytes(r);if(!got)throw {code:'no_bytes'};
+      const type=GD_OK.includes(got.t)?got.t:f.mimeType;const file=new File([b64Bytes(got.b)],f.title||'drive-file',{type});
+      const n=await addFiles([file],[{driveId:f.id,tags:f._tag?[f._tag]:[]}]);if(n){ok++;if(f._tag)tagged.add(f._tag)}else fails.push(f.title+' (upload failed)');dv.pick.delete(f.id)}
+    catch(e){const c=e&&e.code;if(c==='response_too_large'||c==='no_bytes'||c==='tool_error')dv.pick.delete(f.id);fails.push(f.title+(c==='response_too_large'?' (too big to bring through the connector; download it from Drive and drop it in)':c==='no_bytes'?' (Drive sent no file data)':` (${gdMsg(e)})`));
+      if(['server_not_connected','selection_required','needs_reauth','not_in_manifest','approval_required','blocked_by_policy','held_export'].includes(c))break}}
+  dv.busy=false;$('#dvState').textContent=(ok?`Added ${ok} to the library${tagged.size?` and tagged them “${[...tagged].join('”, “')}”`:''}. `:'')+(fails.length?'Not added: '+fails.join('; '):'');dvRender()}
+function openDrive(){dv.q='';dv.stack=[];dv.pick.clear();$('#dvQ').value='';$('#dvState').textContent='';$('#driveDlg').showModal();dvLoad()}
+$('#driveBtn').onclick=openDrive;
+$('#driveDlg').addEventListener('click',e=>{const t=e.target.closest('[data-dv]');if(t){dv.view=t.dataset.dv;dv.q='';dv.stack=[];$('#dvQ').value='';dvLoad();return}
+  const r=e.target.closest('.drow');if(!r||r.disabled||dv.busy)return;const f=dv.files.find(x=>x.id===r.dataset.id);if(!f)return;
+  if(f.mimeType===GD_FOLDER){dv.q='';$('#dvQ').value='';dv.stack.push({id:f.id,title:f.title||'Folder'});dvLoad();return}
+  const fo=dv.q?null:dv.stack[dv.stack.length-1];dv.pick.has(f.id)?dv.pick.delete(f.id):dv.pick.set(f.id,{...f,_tag:fo?normTag(fo.title):''});dvRender()});
+let dvT;$('#dvQ').addEventListener('input',e=>{clearTimeout(dvT);dvT=setTimeout(()=>{dv.q=e.target.value.trim();dv.stack=[];dvLoad()},350)});
+$('#dvQ').addEventListener('keydown',e=>{if(e.key==='Enter')e.preventDefault()});
+$('#dvAdd').onclick=dvAdd;
 let libF='all',libSel=null,libTag='',libSelMode=false,libLast=null,libTagEdit=false;const libPick=new Set();
 const LF={all:'All',image:'Photos',video:'Videos',graphic:'Graphics'};
 $('#libFilters').innerHTML=Object.entries(LF).map(([k,v])=>`<button class="sm" data-lf="${k}" aria-pressed="${k==='all'}">${v}</button>`).join('');
