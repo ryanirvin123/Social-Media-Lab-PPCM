@@ -1393,11 +1393,20 @@ let mcp=null,wsName=null,rsBusy=false;
 const WS=['Windsor ai for Social Media','Windsor.ai for Social Media'];
 const IGT={IMAGE:'Photo',CAROUSEL_ALBUM:'Carousel',VIDEO:'Reel',REEL:'Reel'};
 const n0=v=>Number(v)||0;
-async function wsServer(){if(wsName)return wsName;const l=await mcp.listTools();const sv=l.servers.find(x=>WS.includes(x.server)||/windsor/i.test(x.server));if(!sv)throw {code:'server_not_connected'};wsName=sv.server;return wsName}
-async function wsData(input){const name=await wsServer();for(let i=0;i<8;i++){const r=await mcp.callTool(name,'get_data',input);const pl=r.payload;
+async function wsCandidates(){const l=await mcp.listTools();const sv=(l.servers||[]).filter(x=>x.kind!=='artifact'&&(WS.includes(x.server)||/windsor/i.test(x.server)));
+  const rank=x=>(x.tools&&x.tools.length?0:2)+(x.authStatus==='connected'?0:1);return sv.sort((a,b)=>rank(a)-rank(b)).map(x=>x.server)}
+const WS_SKIP=['server_not_connected','server_not_found','not_in_manifest'];
+async function wsCall(input){
+  if(wsName)try{return await mcp.callTool(wsName,'get_data',input)}catch(e){if(!WS_SKIP.includes(e&&e.code))throw e;wsName=null}
+  const names=await wsCandidates();if(!names.length)throw {code:'server_not_connected'};let last=null,sel=null;
+  for(const n of names){try{const r=await mcp.callTool(n,'get_data',input);wsName=n;return r}catch(e){const c=e&&e.code;if(c==='selection_required'){sel=e;continue}if(!WS_SKIP.includes(c))throw e;last=e}}
+  throw sel||last||{code:'server_not_connected'}}
+async function wsData(input){for(let i=0;i<8;i++){const r=await wsCall(input);const pl=r.payload;
     if(pl&&pl.status==='pending'){$('#rsState').textContent='Windsor is preparing the report…';await new Promise(z=>setTimeout(z,15000));continue}
     if(pl&&pl.error)throw {code:'tool_error',message:pl.error};return pl&&pl.data||[]}throw {code:'pending',message:'Still preparing; try Refresh in a minute'}}
-function rsMsg(e){const c=e&&e.code;if(c==='server_not_connected'||c==='selection_required')return 'Windsor.ai isn’t connected for you. Add it in claude.ai Settings → Connectors.';
+function rsMsg(e){const c=e&&e.code;if(c==='server_not_connected')return 'Windsor.ai isn’t connected for you. Check claude.ai Settings → Connectors, then press Refresh.';
+  if(c==='selection_required')return 'You have more than one Windsor.ai connection. Pick one in the prompt Claude shows (reload the lab if it’s gone), then press Refresh.';
+  if(c==='held_export')return String(e.message||'')||'Connectors can’t run on this copy of the lab.';if(c==='blocked_by_policy')return 'Windsor’s get_data tool isn’t available to the lab for your account.';
   if(c==='needs_reauth')return 'Reconnect Windsor.ai in claude.ai Settings → Connectors.';if(c==='not_in_manifest'||c==='approval_required')return 'The lab needs your OK to read Instagram through Windsor.ai. Press Refresh to allow it.';
   const m=String(e&&e.message||'');if(/30 days/.test(m))return 'Windsor’s trial only covers the last 30 days. Pick a shorter range or upgrade Windsor.';return 'Couldn’t load results: '+(m||c||'unknown error')}
 async function loadResults(){
