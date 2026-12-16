@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Social Media Lab</title>
-<meta name="claude:search" content="A social media workspace for a college ministry's Instagram: a content calendar of recap, promo and flex posts, live post results, a shared photo and video library, a graphics studio with poster, collage, flash-film story and round highlight cover templates, a simple reel cutter timed to a song's beat, a caption bank, and campaign plans for sign-up pushes. Dark theme with bold condensed display type, a red-to-orange gradient, sky blue and neon yellow. Like a social media planner, content calendar or Later/Planoly-style scheduler.">
+<meta name="claude:search" content="A social media workspace for a college ministry's Instagram, drawn as an illustrated 3D laboratory: click the wall calendar, bookshelf, creative station bench with beakers, projector and typewriter, campaign corkboard or results screen to zoom into each tool, while a doodle scientist works around the room. Plans recap, promo and flex posts, stores photos, makes branded graphics, cuts reels to a beat, saves captions, runs sign-up campaigns and shows post results. Dark theme with neon yellow, sky blue and a red-to-orange gradient.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Archivo:wght@400;500;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
@@ -39,9 +39,34 @@ header{background:var(--bg);border-bottom:1px solid var(--line);position:sticky;
 .save{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:6px}
 .save i{width:9px;height:9px;border-radius:50%;background:var(--mute);display:inline-block}
 .save.team i{background:var(--yellow)}
-nav{display:flex;gap:4px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none}
-nav a{flex:none;text-decoration:none;color:var(--mute);padding:8px 14px;border-radius:999px;font-weight:500;min-height:40px;display:flex;align-items:center}
-nav a[aria-current=page]{background:var(--ink);color:#111}
+nav{display:flex;gap:10px;align-items:center;padding-bottom:10px;flex-wrap:wrap}
+nav[hidden]{display:none}
+nav strong{font-family:"Bebas Neue",sans-serif;font-weight:400;font-size:26px;line-height:1}
+.subtabs{display:flex;gap:4px;margin-left:auto}
+.subtabs a{text-decoration:none;color:var(--mute);padding:8px 14px;border-radius:999px;min-height:40px;display:flex;align-items:center;font-weight:500}
+.subtabs a[aria-current=page]{background:var(--ink);color:#111}
+#labWrap{background:#09090b;border-bottom:1px solid var(--line)}
+#labWrap[hidden],main[hidden]{display:none}
+#scene{display:block;width:100%;height:auto;max-height:calc(100vh - 150px);margin:0 auto;user-select:none;-webkit-user-select:none}
+.obj{cursor:pointer;outline:none}
+.obj:hover>*:not(.lbl),.obj:focus-visible>*{filter:brightness(1.18)}
+.lbl rect{fill:#0b0b0cdd;stroke:#E5F674;stroke-width:2}
+.lbl text{fill:#E5F674;font-family:"Bebas Neue",Impact,sans-serif;font-size:28px}
+.lbl.on rect{fill:#E5F674}.lbl.on text{fill:#0b0b0c}
+.bub circle{animation:rise 2.4s infinite ease-in;transform-box:fill-box}
+.bub circle:nth-child(2){animation-delay:.8s}.bub circle:nth-child(3){animation-delay:1.5s}
+.b2 circle{animation-duration:3s}
+@keyframes rise{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(-70px);opacity:0}}
+.spin{animation:spin 3s linear infinite;transform-box:fill-box;transform-origin:center}
+.spin.s2{animation-duration:2.2s}
+@keyframes spin{to{transform:rotate(360deg)}}
+#guy{cursor:pointer}
+.stations{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding-block:14px 18px}
+@media(max-width:860px){.stations{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stations a{display:block;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 14px;min-height:44px}
+.stations a:hover{border-color:var(--yellow)}
+.stations b{display:block;font-family:"Bebas Neue",sans-serif;font-weight:400;font-size:24px;line-height:1.05}
+.stations span{font-size:13px;color:var(--mute)}
 main{padding-block:24px 64px}
 section[data-view]{display:none}
 section[data-view].on{display:block}
@@ -118,6 +143,7 @@ section[data-view].on{display:block}
 .slot.act{border-color:var(--yellow)}
 .picker{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;max-height:220px;overflow:auto}
 .picker .th{border-radius:8px}
+.picker>span{grid-column:1/-1}
 .fields{display:grid;gap:12px}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 input[type=range]{padding:0;accent-color:var(--yellow)}
@@ -180,6 +206,7 @@ footer{border-top:1px solid var(--line);padding-block:20px;color:var(--mute);fon
 .logo{width:46px;height:46px;flex:none}
 .mark{display:block;background:var(--yellow);-webkit-mask:url(brand/pccm-flower.png) center/contain no-repeat;mask:url(brand/pccm-flower.png) center/contain no-repeat}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media(max-width:600px){#scene{max-height:none}}
 </style>
 </head>
 <body>
@@ -194,19 +221,192 @@ footer{border-top:1px solid var(--line);padding-block:20px;color:var(--mute);fon
       <div class="grow"></div>
       <div class="save" id="saveState"><i></i><span>Connecting…</span></div>
     </div>
-    <nav id="nav" aria-label="Sections">
-      <a href="#calendar">Calendar</a>
-      <a href="#library">Library</a>
-      <a href="#studio">Graphics</a>
-      <a href="#reels">Reels</a>
-      <a href="#captions">Captions</a>
-      <a href="#campaigns">Campaigns</a>
-      <a href="#results">Results</a>
+    <nav id="nav" aria-label="Station" hidden>
+      <button class="sm" id="backLab">‹ Back to the lab</button>
+      <strong id="panelTitle"></strong>
+      <span class="subtabs" id="subtabs"><a href="#studio">Graphics</a><a href="#reels">Reels</a><a href="#captions">Captions</a></span>
     </nav>
   </div>
 </header>
 
-<main class="band"><div class="wrap">
+<div id="labWrap">
+  <svg id="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" role="group" aria-label="The lab: pick a station">
+    <defs>
+      <linearGradient id="gWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#202027"/><stop offset="1" stop-color="#16161b"/></linearGradient>
+      <linearGradient id="gSideL" x1="0" x2="1"><stop offset="0" stop-color="#0a0a0c"/><stop offset="1" stop-color="#18181d"/></linearGradient>
+      <linearGradient id="gSideR" x1="1" x2="0"><stop offset="0" stop-color="#0a0a0c"/><stop offset="1" stop-color="#18181d"/></linearGradient>
+      <linearGradient id="gFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1a1f"/><stop offset="1" stop-color="#09090b"/></linearGradient>
+      <linearGradient id="gGrad" x1="0" x2="1"><stop offset="0" stop-color="#e3262f"/><stop offset="1" stop-color="#ff7a1a"/></linearGradient>
+      <linearGradient id="gGradV" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#e3262f"/><stop offset="1" stop-color="#ff7a1a"/></linearGradient>
+      <linearGradient id="gCone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E5F674" stop-opacity=".16"/><stop offset="1" stop-color="#E5F674" stop-opacity="0"/></linearGradient>
+      <linearGradient id="gGlass" x1="0" x2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".22"/><stop offset=".35" stop-color="#ffffff" stop-opacity=".05"/><stop offset="1" stop-color="#ffffff" stop-opacity=".14"/></linearGradient>
+      <linearGradient id="gWood" x1="0" x2="1"><stop offset="0" stop-color="#3a2a1d"/><stop offset="1" stop-color="#4a3524"/></linearGradient>
+      <linearGradient id="gBench" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3a43"/><stop offset="1" stop-color="#2a2a31"/></linearGradient>
+      <filter id="fGlow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      <filter id="fSoft"><feGaussianBlur stdDeviation="10"/></filter>
+    </defs>
+
+    <!-- room -->
+    <polygon points="200,0 1400,0 1400,600 200,600" fill="url(#gWall)"/>
+    <polygon points="0,0 200,0 200,600 0,900" fill="url(#gSideL)"/>
+    <polygon points="1400,0 1600,0 1600,900 1400,600" fill="url(#gSideR)"/>
+    <polygon points="200,600 1400,600 1600,900 0,900" fill="url(#gFloor)"/>
+    <g id="scTiles" stroke="#ffffff" stroke-opacity=".05" stroke-width="2"></g>
+    <rect x="200" y="586" width="1200" height="14" fill="#0e0e12"/>
+    <g id="scPanels" stroke="#ffffff" stroke-opacity=".035" stroke-width="2"></g>
+
+    <!-- lamps -->
+    <g id="scLamps"></g>
+
+    <!-- neon sign -->
+    <g transform="translate(800 96)">
+      <rect x="-250" y="-62" width="500" height="118" rx="18" fill="#101014" stroke="#2c2c33" stroke-width="3"/>
+      <g filter="url(#fGlow)">
+        <g transform="translate(-232 -44) scale(.98)"><path id="scNeonFlower" fill="#E5F674" fill-rule="evenodd"/></g>
+        <text x="-130" y="30" font-family="Bebas Neue, Impact, sans-serif" font-size="78" fill="#E5F674">SOCIAL MEDIA LAB</text>
+      </g>
+    </g>
+
+    <!-- WALL CALENDAR -->
+    <g class="obj" data-go="calendar" data-label="Calendar" data-lx="530" data-ly="488" tabindex="0" role="button" aria-label="Wall calendar: plan posts"><g transform="translate(110 20)">
+      <line x1="420" y1="150" x2="330" y2="182" stroke="#8a8a92" stroke-width="2"/><line x1="420" y1="150" x2="510" y2="182" stroke="#8a8a92" stroke-width="2"/>
+      <rect x="310" y="192" width="240" height="268" rx="6" fill="#000" opacity=".45"/>
+      <rect x="300" y="180" width="240" height="268" rx="6" fill="#f4f1ea"/>
+      <rect x="300" y="180" width="240" height="56" rx="6" fill="url(#gGrad)"/>
+      <rect x="300" y="226" width="240" height="10" fill="url(#gGrad)"/>
+      <g fill="#cfcabf"><circle cx="340" cy="186" r="4"/><circle cx="380" cy="186" r="4"/><circle cx="420" cy="186" r="4"/><circle cx="460" cy="186" r="4"/><circle cx="500" cy="186" r="4"/></g>
+      <text id="scCalMonth" x="420" y="226" text-anchor="middle" font-family="Bebas Neue, Impact, sans-serif" font-size="38" fill="#fff">MONTH</text>
+      <g id="scCalGrid"></g>
+      <circle cx="420" cy="150" r="5" fill="#c9c9cf"/></g>
+    </g>
+
+    <!-- CAMPAIGN CORKBOARD -->
+    <g class="obj" data-go="campaigns" data-label="Campaigns" data-lx="1196" data-ly="146" tabindex="0" role="button" aria-label="Campaign board">
+      <rect x="1068" y="182" width="280" height="250" rx="8" fill="#000" opacity=".45"/>
+      <rect x="1056" y="170" width="280" height="250" rx="8" fill="url(#gWood)"/>
+      <rect x="1068" y="182" width="256" height="226" rx="4" fill="#b78a58"/>
+      <g id="scCorkDots" fill="#8f6639" opacity=".5"></g>
+      <g id="scCork"></g>
+    </g>
+
+    <!-- RESULTS SCREEN on right wall -->
+    <g class="obj" data-go="results" data-label="Results" data-lx="1500" data-ly="560" tabindex="0" role="button" aria-label="Results screen">
+      <g transform="matrix(1,.625,0,1.25,1400,-62.5)">
+        <rect x="18" y="150" width="166" height="132" rx="8" fill="#050507" stroke="#33333b" stroke-width="5"/>
+        <rect x="28" y="160" width="146" height="112" rx="3" fill="#0d1a22"/>
+        <g id="scTV"></g>
+        <rect x="90" y="282" width="20" height="16" fill="#26262c"/>
+      </g>
+    </g>
+
+    <!-- BOOKSHELF -->
+    <g class="obj" data-go="library" data-label="Library" data-lx="190" data-ly="862" tabindex="0" role="button" aria-label="Bookshelf: photo and video library">
+      <ellipse cx="200" cy="838" rx="190" ry="16" fill="#000" opacity=".5"/>
+      <polygon points="300,220 352,228 352,782 300,832" fill="#2b1f15"/>
+      <rect x="40" y="220" width="260" height="612" fill="url(#gWood)"/>
+      <rect x="54" y="232" width="232" height="590" fill="#1b140e"/>
+      <g id="scBooks"></g>
+      <g fill="#4a3524"><rect x="40" y="370" width="260" height="12"/><rect x="40" y="520" width="260" height="12"/><rect x="40" y="670" width="260" height="12"/><rect x="40" y="820" width="260" height="12"/></g>
+      <!-- plant on top -->
+      <path d="M150 220 l6 -34 h28 l6 34z" fill="#ff7a1a"/>
+      <g fill="none" stroke="#7bd88f" stroke-width="7" stroke-linecap="round"><path d="M170 186 q-30 -40 -54 -36"/><path d="M170 186 q4 -50 -6 -70"/><path d="M170 186 q30 -36 52 -30"/></g>
+      
+    </g>
+
+    <!-- CREATIVE STATION bench -->
+    <g id="bench">
+      <ellipse cx="945" cy="800" rx="420" ry="22" fill="#000" opacity=".55"/>
+      <polygon points="570,640 1320,640 1242,589 604,589" fill="url(#gBench)"/>
+      <line x1="570" y1="640" x2="1320" y2="640" stroke="#4a4a55" stroke-width="3"/>
+      <rect x="570" y="640" width="750" height="150" fill="#1d1d23"/>
+      <g stroke="#2c2c34" stroke-width="3" fill="none"><rect x="590" y="660" width="170" height="110" rx="6"/><rect x="780" y="660" width="170" height="110" rx="6"/><rect x="940" y="660" width="170" height="110" rx="6" opacity="0"/><rect x="1130" y="660" width="170" height="110" rx="6"/></g>
+      <g fill="#3a3a44"><rect x="740" y="708" width="10" height="16" rx="3"/><rect x="790" y="708" width="10" height="16" rx="3"/><rect x="1140" y="708" width="10" height="16" rx="3"/></g>
+      <g transform="translate(945 715)"><rect x="-120" y="-24" width="240" height="48" rx="10" fill="#0b0b0c" stroke="#E5F674" stroke-width="2"/><text y="12" text-anchor="middle" font-family="Bebas Neue, Impact, sans-serif" font-size="34" fill="#E5F674">CREATIVE STATION</text></g>
+
+      <!-- graphics: beakers -->
+      <g class="obj" data-go="studio" data-label="Graphics" data-lx="745" data-ly="440" tabindex="0" role="button" aria-label="Beakers: make graphics">
+        <rect x="620" y="440" width="250" height="180" fill="transparent"/>
+        <!-- big beaker -->
+        <path d="M640 470 h80 v128 q0 16 -16 16 h-48 q-16 0 -16 -16z" fill="#0b0b0c" opacity=".3"/>
+        <path d="M644 532 h72 v66 q0 12 -12 12 h-48 q-12 0 -12 -12z" fill="url(#gGradV)"/>
+        <g class="bub"><circle cx="664" cy="596" r="5" fill="#ffd2a8"/><circle cx="690" cy="600" r="4" fill="#ffd2a8"/><circle cx="702" cy="590" r="3" fill="#ffd2a8"/></g>
+        <path d="M640 470 h80 v128 q0 16 -16 16 h-48 q-16 0 -16 -16z M634 466 h92" fill="url(#gGlass)" stroke="#e9e6df" stroke-width="3" stroke-linejoin="round"/>
+        <g stroke="#e9e6df" stroke-width="2" opacity=".7"><line x1="644" y1="500" x2="656" y2="500"/><line x1="644" y1="520" x2="652" y2="520"/><line x1="644" y1="540" x2="656" y2="540"/></g>
+        <!-- flask -->
+        <path d="M760 520 h26 v34 l34 50 q6 12 -8 12 h-78 q-14 0 -8 -12 l34 -50z" fill="#66C7FF" opacity=".9"/>
+        <path d="M760 520 h26 v34 l34 50 q6 12 -8 12 h-78 q-14 0 -8 -12 l34 -50z" fill="url(#gGlass)"/>
+        <path d="M760 470 h26 v84 l34 50 q6 12 -8 12 h-78 q-14 0 -8 -12 l34 -50z M754 468 h38" fill="none" stroke="#e9e6df" stroke-width="3" stroke-linejoin="round"/>
+        <g class="bub b2"><circle cx="770" cy="596" r="4" fill="#d9f2ff"/><circle cx="782" cy="604" r="3" fill="#d9f2ff"/></g>
+        <!-- test tubes -->
+        <rect x="826" y="560" width="48" height="10" rx="3" fill="#4a3524"/><rect x="826" y="596" width="48" height="10" rx="3" fill="#4a3524"/>
+        <g stroke="#e9e6df" stroke-width="2.5"><rect x="830" y="510" width="10" height="92" rx="5" fill="#E5F674"/><rect x="846" y="526" width="10" height="76" rx="5" fill="#e3262f"/><rect x="862" y="518" width="10" height="84" rx="5" fill="#66C7FF"/></g>
+        <!-- drying poster -->
+        <line x1="620" y1="452" x2="880" y2="446" stroke="#8a8a92" stroke-width="2"/>
+        <rect x="806" y="452" width="40" height="50" fill="url(#gGrad)" transform="rotate(4 826 452)"/><rect x="812" y="472" width="28" height="7" fill="#fff" transform="rotate(4 826 452)"/>
+      </g>
+
+      <!-- reels: projector -->
+      <g class="obj" data-go="reels" data-label="Reels" data-lx="985" data-ly="440" tabindex="0" role="button" aria-label="Projector: cut reels">
+        <rect x="900" y="440" width="170" height="180" fill="transparent"/>
+        <polygon points="1060,560 1180,500 1180,610 1060,590" fill="#E5F674" opacity=".1"/>
+        <rect x="920" y="548" width="130" height="64" rx="10" fill="#2a2a31" stroke="#46464f" stroke-width="3"/>
+        <rect x="1044" y="560" width="22" height="34" rx="4" fill="#46464f"/><circle cx="1066" cy="577" r="10" fill="#E5F674" opacity=".85"/>
+        <line x1="950" y1="548" x2="960" y2="520" stroke="#46464f" stroke-width="5"/><line x1="1020" y1="548" x2="1010" y2="520" stroke="#46464f" stroke-width="5"/>
+        <g class="spin"><circle cx="960" cy="500" r="30" fill="#151519" stroke="#e9e6df" stroke-width="3"/><g stroke="#e9e6df" stroke-width="3"><line x1="960" y1="474" x2="960" y2="526"/><line x1="934" y1="500" x2="986" y2="500"/></g><circle cx="960" cy="500" r="6" fill="#e3262f"/></g>
+        <g class="spin s2"><circle cx="1012" cy="504" r="24" fill="#151519" stroke="#e9e6df" stroke-width="3"/><g stroke="#e9e6df" stroke-width="3"><line x1="1012" y1="482" x2="1012" y2="526"/><line x1="990" y1="504" x2="1034" y2="504"/></g><circle cx="1012" cy="504" r="5" fill="#66C7FF"/></g>
+        <path d="M960 530 q20 20 52 -2" stroke="#111" stroke-width="6" fill="none"/>
+        <polygon points="972,572 972,592 990,582" fill="#E5F674"/>
+      </g>
+
+      <!-- captions: typewriter -->
+      <g class="obj" data-go="captions" data-label="Captions" data-lx="1185" data-ly="440" tabindex="0" role="button" aria-label="Typewriter: write captions">
+        <rect x="1090" y="440" width="190" height="180" fill="transparent"/>
+        <rect x="1140" y="470" width="90" height="96" fill="#f4f1ea" transform="rotate(-3 1185 520)"/>
+        <g stroke="#9c978d" stroke-width="3" transform="rotate(-3 1185 520)"><line x1="1152" y1="492" x2="1214" y2="492"/><line x1="1152" y1="506" x2="1206" y2="506"/><line x1="1152" y1="520" x2="1218" y2="520"/><line x1="1152" y1="534" x2="1196" y2="534"/></g>
+        <text x="1152" y="486" font-family="Archivo, sans-serif" font-size="11" fill="#e3262f" transform="rotate(-3 1185 520)">#OU</text>
+        <rect x="1110" y="540" width="150" height="20" rx="8" fill="#e3262f"/>
+        <path d="M1104 560 h162 l14 56 h-190z" fill="#ff7a1a"/>
+        <g id="scKeys" fill="#0b0b0c"></g>
+        <rect x="1096" y="608" width="178" height="10" rx="4" fill="#8a2b12"/>
+      </g>
+    </g>
+
+    <!-- labels go here -->
+    <g id="scLabels"></g>
+
+    <!-- doodle scientist -->
+    <g id="guy" transform="translate(500 868)">
+      <g id="guyBody">
+        <ellipse cx="0" cy="2" rx="30" ry="7" fill="#000" opacity=".55"/>
+        <g id="legL"><line x1="-7" y1="-40" x2="-8" y2="-4" stroke="#f4f1ea" stroke-width="6" stroke-linecap="round"/><ellipse cx="-4" cy="-3" rx="10" ry="5" fill="#f4f1ea"/></g>
+        <g id="legR"><line x1="7" y1="-40" x2="8" y2="-4" stroke="#f4f1ea" stroke-width="6" stroke-linecap="round"/><ellipse cx="12" cy="-3" rx="10" ry="5" fill="#f4f1ea"/></g>
+        <g id="armL"><line x1="-15" y1="-80" x2="-24" y2="-50" stroke="#f4f1ea" stroke-width="6" stroke-linecap="round"/><circle cx="-24" cy="-48" r="5" fill="#f4f1ea"/></g>
+        <path d="M-17 -86 Q-26 -56 -23 -36 L23 -36 Q26 -56 17 -86 Q0 -92 -17 -86Z" fill="#f4f1ea" stroke="#0b0b0c" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M0 -86 L0 -40" stroke="#0b0b0c" stroke-width="2"/><path d="M-6 -86 L0 -72 L6 -86" fill="none" stroke="#0b0b0c" stroke-width="2.5"/>
+        <rect x="6" y="-66" width="11" height="10" fill="none" stroke="#0b0b0c" stroke-width="2"/><line x1="9" y1="-70" x2="9" y2="-62" stroke="#e3262f" stroke-width="2.5"/><line x1="13" y1="-71" x2="13" y2="-62" stroke="#66C7FF" stroke-width="2.5"/>
+        <g id="head">
+          <circle cx="2" cy="-106" r="18" fill="#f4f1ea" stroke="#0b0b0c" stroke-width="3"/>
+          <path d="M-14 -114 q3 -12 11 -6 q3 -12 11 -5 q6 -9 10 2" fill="none" stroke="#0b0b0c" stroke-width="3" stroke-linecap="round"/>
+          <line x1="-15" y1="-108" x2="19" y2="-108" stroke="#0b0b0c" stroke-width="3"/>
+          <circle cx="6" cy="-108" r="6" fill="#66C7FF" stroke="#0b0b0c" stroke-width="2.5"/><circle cx="17" cy="-108" r="5" fill="#66C7FF" stroke="#0b0b0c" stroke-width="2.5"/>
+          <circle cx="7" cy="-108" r="1.8" fill="#0b0b0c"/><circle cx="17.5" cy="-108" r="1.6" fill="#0b0b0c"/>
+          <path id="mouth" d="M8 -97 q5 4 10 -1" fill="none" stroke="#0b0b0c" stroke-width="2.5" stroke-linecap="round"/>
+        </g>
+        <g id="armR"><line x1="15" y1="-80" x2="26" y2="-52" stroke="#f4f1ea" stroke-width="6" stroke-linecap="round"/><circle cx="27" cy="-50" r="5" fill="#f4f1ea"/>
+          <g id="held"><path d="M22 -66 h14 v12 q0 5 -5 5 h-4 q-5 0 -5 -5z" fill="url(#gGradV)" stroke="#e9e6df" stroke-width="2"/></g></g>
+        <g id="sweat" opacity="0"><path d="M-14 -126 q-4 6 0 9 q4 -3 0 -9z" fill="#66C7FF"/></g>
+      </g>
+      <g id="say" opacity="0">
+        <rect id="sayBox" x="-20" y="-178" width="40" height="34" rx="14" fill="#f4f1ea"/>
+        <path d="M-4 -145 l6 12 l6 -12z" fill="#f4f1ea"/>
+        <text id="sayText" x="0" y="-155" text-anchor="middle" font-family="Archivo, sans-serif" font-size="16" font-weight="700" fill="#0b0b0c"></text>
+      </g>
+    </g>
+  </svg>
+  <div class="stations band" id="stations"></div>
+</div>
+
+<main class="band" id="mainPanels"><div class="wrap">
 
 <!-- CALENDAR -->
 <section data-view="calendar">
@@ -498,12 +698,31 @@ async function addFiles(files){
 }
 
 /* ---------- routing ---------- */
-const VIEWS=['calendar','library','studio','reels','captions','campaigns','results'];
-function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'calendar';
+const VIEWS=['lab','calendar','library','studio','reels','captions','campaigns','results'];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const TITLES={calendar:'Wall calendar',library:'Bookshelf',studio:'Creative station',reels:'Creative station',captions:'Creative station',campaigns:'Campaign board',results:'Results screen'};
+const ZB={calendar:[395,160,270,340],library:[20,150,350,700],studio:[600,420,300,220],reels:[880,420,300,220],captions:[1070,420,240,220],campaigns:[1040,120,320,320],results:[1400,150,200,380]};
+const FULL=[0,0,1600,900];let vb=FULL.slice(),curView=null;
+function fitBox([x,y,w,h]){const cw=Math.max(w,h*16/9)*1.12,ch=cw*9/16;let nx=x+w/2-cw/2,ny=y+h/2-ch/2;nx=Math.max(0,Math.min(1600-cw,nx));ny=Math.max(0,Math.min(900-ch,ny));return [nx,ny,cw,ch]}
+function setVB(b){vb=b.slice();$('#scene').setAttribute('viewBox',b.map(n=>n.toFixed(1)).join(' '))}
+function tween(to,ms=720){const from=vb.slice();return new Promise(res=>{if(RM){setVB(to);return res()}const t0=performance.now();
+  const step=t=>{const k=Math.min(1,(t-t0)/ms),e=k<.5?4*k*k*k:1-(-2*k+2)**3/2;setVB(from.map((f,i)=>f+(to[i]-f)*e));k<1?requestAnimationFrame(step):res()};requestAnimationFrame(step)})}
+function showView(v){
+  const lab=v==='lab';$('#labWrap').hidden=!lab;$('#mainPanels').hidden=lab;$('#nav').hidden=lab;
   document.querySelectorAll('section[data-view]').forEach(s=>s.classList.toggle('on',s.dataset.view===v));
-  document.querySelectorAll('#nav a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  $('#panelTitle').textContent=TITLES[v]||'';$('#subtabs').style.display=['studio','reels','captions'].includes(v)?'':'none';
+  document.querySelectorAll('#subtabs a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   if(v==='results'&&!rsLoaded){rsLoaded=true;loadResults()}
-  if(v==='studio')drawStudio();if(v==='reels')drawReelFrame(0);}
+  if(v==='studio')drawStudio();if(v==='reels')drawReelFrame(0);
+  guyRun(lab)}
+let routing=Promise.resolve();
+function route(){routing=routing.then(async()=>{
+  const h=location.hash.slice(1);const v=VIEWS.includes(h)?h:'lab';const prev=curView;if(v===prev)return;curView=v;
+  if(prev===null){setVB(FULL);showView(v);return}
+  if(v==='lab'){setVB(fitBox(ZB[prev]||FULL));showView('lab');scrollTo(0,0);await tween(FULL);return}
+  if(prev==='lab'&&ZB[v]){document.querySelectorAll('.lbl').forEach(l=>l.classList.toggle('on',l.dataset.go===v));await tween(fitBox(ZB[v]));document.querySelectorAll('.lbl').forEach(l=>l.classList.remove('on'))}
+  showView(v);scrollTo(0,0)})}
+$('#backLab').onclick=()=>{location.hash='lab'};
 addEventListener('hashchange',route);
 
 /* =========================================================
@@ -966,6 +1185,7 @@ async function loadResults(){
     const by={};ps.forEach(m=>{const t=IGT[m.media_type]||'Other';(by[t]=by[t]||[]).push(n0(m.media_reach))});
     const rows=Object.entries(by).map(([t,a])=>[t,Math.round(a.reduce((x,y)=>x+y,0)/a.length),a.length]).sort((a,b)=>b[1]-a[1]);const mx=Math.max(1,...rows.map(x=>x[1]));
     $('#rsTypes').innerHTML=rows.length?rows.map(([t,v,c])=>`<div class="hbar"><span>${t} <span class="muted small">(${c})</span></span><i style="width:${v/mx*100}%"></i><span>${v}</span></div>`).join(''):'<p class="small muted" style="margin:0">Nothing to compare yet.</p>';
+    rsLast={followers:pr.followers_count,posts:ps};renderScene();
     $('#rsState').textContent=`Live from @paradigmchurch_cm via Windsor.ai · loaded ${new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}`;
   }catch(e){$('#rsState').textContent=rsMsg(e)}
   rsBusy=false;$('#rsRefresh').disabled=false}
@@ -976,10 +1196,111 @@ $('#rsCopyQ').onclick=()=>{const q=sorted('posts','date').filter(p=>p.status==='
   copy('Publish these queued posts from Social Media Lab to @paradigmchurch_cm (ask me before each one):\n\n'+q.map(p=>`• ${p.title||'Untitled'} (${FORMATS[p.format]}, planned ${p.date})\n  Files: ${(p.media||[]).map(id=>(D.media.get(id)||{}).name).filter(Boolean).join(', ')||'none attached'}\n  Caption: ${p.caption||'(none)'}`).join('\n\n'))};
 let rsLoaded=false;
 
+/* =========================================================
+   THE LAB SCENE
+   ========================================================= */
+const SVGNS='http://www.w3.org/2000/svg';
+const sv=(tag,attrs,parent,text)=>{const e=document.createElementNS(SVGNS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;if(parent)parent.appendChild(e);return e};
+let rsLast=null;
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+(function buildScene(){
+  // floor tiles in perspective toward (800,300)
+  const T=$('#scTiles');
+  for(let i=0;i<=10;i++){const bx=i*160,tx=200+i*120;sv('line',{x1:bx,y1:900,x2:tx,y2:600},T)}
+  [640,700,780,880].forEach(y=>{const k=(y-600)/300;sv('line',{x1:200-200*k,y1:y,x2:1400+200*k,y2:y},T)});
+  const P=$('#scPanels');for(let x=320;x<1400;x+=120)sv('line',{x1:x,y1:0,x2:x,y2:586},P);
+  // lamps
+  const L=$('#scLamps');[480,800,1120].forEach(x=>{sv('polygon',{points:`${x-30},70 ${x+30},70 ${x+260},600 ${x-260},600`,fill:'url(#gCone)'},L);sv('line',{x1:x,y1:0,x2:x,y2:44,stroke:'#3a3a42','stroke-width':3},L);
+    sv('path',{d:`M${x-34} 72 L${x-18} 44 H${x+18} L${x+34} 72Z`,fill:'#2a2a31'},L);sv('ellipse',{cx:x,cy:73,rx:20,ry:5,fill:'#E5F674'},L)});
+  $('#scNeonFlower').setAttribute('d',`M7,2H27A17,17 0 0 1 44,19V41A4,4 0 0 1 40,45H19A17,17 0 0 1 2,28V7A5,5 0 0 1 7,2ZM13,10H26A10,10 0 0 1 36,20V35A2,2 0 0 1 34,37H20A10,10 0 0 1 10,27V13A3,3 0 0 1 13,10ZM74.5,33A12.5,12.5 0 1 1 49.5,33A12.5,12.5 0 1 1 74.5,33ZM28,49H41A3,3 0 0 1 44,52V78A4,4 0 0 1 40,82H16A4,4 0 0 1 12,78V65A16,16 0 0 1 28,49ZM52,50H69A12,12 0 0 1 81,62V66A16,16 0 0 1 65,82H65A16,16 0 0 1 49,66V53A3,3 0 0 1 52,50Z`);
+  // books
+  const B=$('#scBooks'),R=rng(7),cols=['#66C7FF','#E5F674','#e3262f','#ff7a1a','#f4f1ea','#3b82c4','#2f2f37','#c2410c'];
+  [370,520,670,820].forEach((base,si)=>{let x=60;while(x<274){
+    if(R()<.12&&x<230){ // photo frame
+      sv('rect',{x,y:base-78,width:44,height:56,rx:3,fill:'#f4f1ea'},B);sv('rect',{x:x+5,y:base-73,width:34,height:38,fill:si%2?'#66C7FF':'url(#gGrad)'},B);x+=50;continue}
+    const w=16+R()*14,h=84+R()*44,c=cols[Math.floor(R()*cols.length)];
+    if(R()<.08&&x>80){sv('rect',{x,y:base-h,width:w,height:h,rx:2,fill:c,transform:`rotate(-12 ${x} ${base})`},B);x+=w+14;continue}
+    sv('rect',{x,y:base-h,width:w,height:h,rx:2,fill:c},B);sv('rect',{x:x+3,y:base-h+12,width:w-6,height:4,fill:'#0b0b0c',opacity:.35},B);x+=w+2}});
+  // typewriter keys
+  const K=$('#scKeys');for(let r=0;r<3;r++)for(let i=0;i<9-r;i++)sv('circle',{cx:1124+r*9+i*16,cy:574+r*12,r:4.5},K);
+  // cork dots
+  const CD=$('#scCorkDots'),R2=rng(3);for(let i=0;i<90;i++)sv('circle',{cx:1072+R2()*248,cy:186+R2()*218,r:1+R2()*1.6},CD);
+  // labels
+  const LB=$('#scLabels');document.querySelectorAll('#scene .obj').forEach(o=>{const t=o.dataset.label,x=+o.dataset.lx,y=+o.dataset.ly;const g=sv('g',{class:'lbl','data-go':o.dataset.go},LB);
+    const w=t.length*14+34;sv('rect',{x:x-w/2,y:y-20,width:w,height:38,rx:19},g);sv('text',{x,y:y+9,'text-anchor':'middle'},g,t.toUpperCase());
+    g.style.cursor='pointer';g.addEventListener('click',()=>location.hash=o.dataset.go);
+    o.addEventListener('click',e=>{e.stopPropagation();location.hash=o.dataset.go});
+    o.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();location.hash=o.dataset.go}});
+    o.addEventListener('mouseenter',()=>g.classList.add('on'));o.addEventListener('mouseleave',()=>g.classList.remove('on'))});
+})();
+function renderScene(){
+  // calendar
+  const now=new Date(),y=now.getFullYear(),m=now.getMonth(),t=today();
+  $('#scCalMonth').textContent=MONTHS[m].toUpperCase()+' '+y;
+  const G=$('#scCalGrid');G.replaceChildren();const first=new Date(y,m,1).getDay(),dim=new Date(y,m+1,0).getDate();const rows=Math.ceil((first+dim)/7);const ch=196/rows,cw=224/7;
+  for(let d=1;d<=dim;d++){const i=first+d-1,cx=308+(i%7)*cw,cy=244+Math.floor(i/7)*ch;const s=y+'-'+pad(m+1)+'-'+pad(d);
+    sv('rect',{x:cx,y:cy,width:cw-3,height:ch-3,rx:3,fill:s===t?'#E5F674':s<t?'#e6e1d6':'#fbf9f4'},G);
+    sv('text',{x:cx+4,y:cy+12,'font-size':10,'font-family':'Archivo, sans-serif',fill:'#6b665d'},G,d);
+    postsOn(s).slice(0,3).forEach((p,k)=>sv('circle',{cx:cx+8+k*9,cy:cy+ch-10,r:3.6,fill:p.type==='recap'?'#66C7FF':p.type==='flex'?'#b5c43a':'#ff7a1a'},G))}
+  // library
+  const n=allMedia().length;
+  // cork
+  const C=$('#scCork');C.replaceChildren();const camp=sorted('campaigns','added')[0];
+  sv('rect',{x:1086,y:202,width:130,height:100,fill:'#E5F674',transform:'rotate(-4 1150 250)'},C);
+  const name=(camp?camp.name:'No campaign yet').toUpperCase().split(' ');let l1='',l2='';name.forEach(w=>{if((l1+' '+w).trim().length<=13&&!l2)l1=(l1+' '+w).trim();else l2=(l2+' '+w).trim()});
+  sv('text',{x:1096,y:240,'font-family':'Bebas Neue, Impact, sans-serif','font-size':24,fill:'#0b0b0c',transform:'rotate(-4 1150 250)'},C,l1);
+  sv('text',{x:1096,y:264,'font-family':'Bebas Neue, Impact, sans-serif','font-size':24,fill:'#0b0b0c',transform:'rotate(-4 1150 250)'},C,l2.slice(0,14));
+  const days=camp&&camp.deadline?Math.round((parse(camp.deadline)-parse(t))/864e5):null;
+  sv('rect',{x:1220,y:214,width:92,height:92,fill:'#f4f1ea',transform:'rotate(5 1266 260)'},C);
+  sv('text',{x:1266,y:262,'text-anchor':'middle','font-family':'Bebas Neue, Impact, sans-serif','font-size':40,fill:'#e3262f',transform:'rotate(5 1266 260)'},C,days==null?'?':days<0?'DONE':days);
+  sv('text',{x:1266,y:286,'text-anchor':'middle','font-family':'Archivo, sans-serif','font-size':11,fill:'#555',transform:'rotate(5 1266 260)'},C,days==null?'set deadline':'days left');
+  const posts=camp?sorted('posts','date').filter(p=>p.campaign===camp.id):[];
+  posts.slice(0,6).forEach((p,i)=>{const x=1090+i*38,yy=330+(i%2)*26;sv('rect',{x,y:yy,width:32,height:40,fill:p.status==='posted'?'#66C7FF':p.status==='approved'||p.status==='queued'?'#E5F674':'#f4f1ea',transform:`rotate(${i%2?4:-4} ${x+16} ${yy+20})`},C)});
+  if(posts.length>1){const pts=posts.slice(0,6).map((p,i)=>`${1106+i*38},${334+(i%2)*26}`).join(' ');sv('polyline',{points:pts,fill:'none',stroke:'#e3262f','stroke-width':2},C)}
+  [[1150,206],[1266,218],...posts.slice(0,6).map((p,i)=>[1106+i*38,334+(i%2)*26])].forEach(([x,yy])=>sv('circle',{cx:x,cy:yy,r:5,fill:'#e3262f'},C));
+  if(!posts.length)sv('text',{x:1196,y:360,'text-anchor':'middle','font-family':'Archivo, sans-serif','font-size':14,fill:'#3b2814'},C,'Build the push to pin posts');
+  // tv
+  const V=$('#scTV');V.replaceChildren();
+  sv('text',{x:36,y:182,'font-family':'Bebas Neue, Impact, sans-serif','font-size':18,fill:'#66C7FF'},V,'REACH');
+  if(rsLast&&rsLast.posts.length){const ps=rsLast.posts.slice(0,6),mx=Math.max(1,...ps.map(p=>n0(p.media_reach)));ps.forEach((p,i)=>{const h=n0(p.media_reach)/mx*70;sv('rect',{x:40+i*22,y:262-h,width:14,height:h,fill:i===0?'#E5F674':'#66C7FF'},V)});
+    sv('text',{x:166,y:182,'text-anchor':'end','font-family':'Bebas Neue, Impact, sans-serif','font-size':18,fill:'#E5F674'},V,(rsLast.followers??'')+' FOLLOWERS')}
+  else{[30,52,40,64,48].forEach((h,i)=>sv('rect',{x:44+i*24,y:262-h,width:14,height:h,fill:'#66C7FF',opacity:.35},V));sv('text',{x:101,y:226,'text-anchor':'middle','font-family':'Archivo, sans-serif','font-size':12,fill:'#cfe9f7'},V,'tap to load')}
+  // stations strip
+  const q=sorted('posts','date').filter(p=>p.status==='queued').length;const up=sorted('posts','date').filter(p=>p.date>=t&&p.status!=='posted').length;
+  $('#stations').innerHTML=[['calendar','Wall calendar',up?`${up} post${up===1?'':'s'} coming up`:'Plan recap, promo and flex posts'],['library','Bookshelf',n?`${n} photos and videos`:'Store ministry photos and videos'],['studio','Creative station','Graphics, reels and captions'],['campaigns','Campaign board',camp?camp.name:'Run sign-up pushes'],['results','Results screen',q?`${q} queued to publish`:'Reach, likes and the publish queue']]
+    .map(([h,a,b])=>`<a href="#${h}"><b>${a}</b><span>${esc(b)}</span></a>`).join('');
+}
+
+/* ---------- the doodle scientist ---------- */
+const STOPS=[{x:250,a:'reach',say:['Shelving photos','Where are the retreat pics?','Tagging: worship']},{x:430,a:'look',say:['Checking the calendar','Recap, promo, flex…','Tuesday needs a post']},
+  {x:690,a:'stir',say:['Mixing a poster','More orange!','Bold block, check']},{x:930,a:'crank',say:['Cutting to the beat','4 beats a clip','Rolling…']},
+  {x:1170,a:'type',say:['Writing captions','Link in bio!','2,200 characters max']},{x:1330,a:'look',say:['Pinning the campaign','Sign-ups open!','Numbers look good']}];
+const GY=876,GS=1.45;let gx=500,gFace=1,gMode='walk',gStop=2,gUntil=0,gRaf=0,gLast=0,gOn=false,gSaid='';
+const gEl={root:$('#guy'),body:$('#guyBody'),legL:$('#legL'),legR:$('#legR'),armL:$('#armL'),armR:$('#armR'),held:$('#held'),say:$('#say'),sayT:$('#sayText'),sayB:$('#sayBox'),sweat:$('#sweat'),head:$('#head')};
+function gSay(txt){gEl.sayT.textContent=txt;const w=Math.max(60,txt.length*8.6+28);gEl.sayB.setAttribute('x',-w/2);gEl.sayB.setAttribute('width',w);gEl.say.setAttribute('opacity',txt?1:0)}
+function gPose(t){const k=t/1000;let lL=0,lR=0,aL=0,aR=0,bob=0,hold=1;
+  if(gMode==='walk'){const s=Math.sin(k*10);lL=s*26;lR=-s*26;aL=-s*22;aR=s*18;bob=-Math.abs(Math.cos(k*10))*4;hold=0}
+  else{const st=STOPS[gStop];if(st.a==='stir'){aR=-40+Math.sin(k*9)*26;hold=1}else if(st.a==='type'){aR=-55+Math.sin(k*28)*8;aL=55+Math.cos(k*28)*8;hold=0}
+    else if(st.a==='crank'){aR=-60+Math.sin(k*7)*50;hold=0}else if(st.a==='reach'){aR=-150+Math.sin(k*3)*10;hold=0}else{aR=-100;aL=10;hold=0;bob=Math.sin(k*2)*1.5}}
+  gEl.legL.setAttribute('transform',`rotate(${lL} -7 -40)`);gEl.legR.setAttribute('transform',`rotate(${lR} 7 -40)`);
+  gEl.armL.setAttribute('transform',`rotate(${aL} -15 -80)`);gEl.armR.setAttribute('transform',`rotate(${aR} 15 -80)`);gEl.held.setAttribute('opacity',hold);
+  gEl.body.setAttribute('transform',`translate(0 ${bob}) scale(${gFace*GS} ${GS})`);gEl.root.setAttribute('transform',`translate(${gx.toFixed(1)} ${GY})`);
+  gEl.sweat.setAttribute('opacity',gMode==='work'&&Math.sin(k*1.3)>.6?1:0)}
+function gTick(t){const dt=Math.min(.05,(t-(gLast||t))/1000);gLast=t;
+  if(gMode==='walk'){const tx=STOPS[gStop].x,d=tx-gx;if(Math.abs(d)<4){gMode='work';gUntil=t+2600+Math.random()*1800;const ss=STOPS[gStop].say;gSaid=ss[Math.floor(Math.random()*ss.length)];gSay(gSaid);gFace=gStop===0?-1:1}
+    else{gFace=d>0?1:-1;gx+=Math.sign(d)*Math.min(Math.abs(d),150*dt)}}
+  else if(t>gUntil){gSay('');let n;do{n=Math.floor(Math.random()*STOPS.length)}while(n===gStop);gStop=n;gMode='walk'}
+  gPose(t);gRaf=requestAnimationFrame(gTick)}
+function guyRun(on){gOn=on&&!document.hidden;cancelAnimationFrame(gRaf);gLast=0;
+  if(RM){gx=STOPS[2].x;gMode='work';gStop=2;gPose(0);gSay('Mixing a poster');return}
+  if(gOn)gRaf=requestAnimationFrame(gTick)}
+document.addEventListener('visibilitychange',()=>guyRun(curView==='lab'));
+gEl.root.addEventListener('click',()=>{const lines=['Back to work!','Need more coffee','So many photos…','Making it pop','Praise break!'];gSay(lines[Math.floor(Math.random()*lines.length)]);gUntil=performance.now()+2200});
+
 /* ---------- render all ---------- */
 function brandSync(){const b=D.settings.get('brand');const el=$('#logoState');
   if(b&&b.logoId){const u='/_blob/'+b.logoId;loadImg(u).then(i=>{if(i&&brandImg!==i){brandImg=i;if(location.hash==='#studio')drawStudio()}});if(el)el.textContent=b.logoName||'Logo uploaded'}}
-function renderAll(){brandSync();renderQueue();renderCal();renderLib();renderSlots();renderReel();renderCaps();renderCamps();
+function renderAll(){brandSync();renderQueue();renderScene();renderCal();renderLib();renderSlots();renderReel();renderCaps();renderCamps();
   if($('#postDlg').open&&editing)renderPick();}
 
 /* ---------- boot ---------- */
