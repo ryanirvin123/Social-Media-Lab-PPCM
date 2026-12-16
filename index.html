@@ -185,6 +185,9 @@ section[data-view].on{display:block}
 .status.s-approved{border-color:var(--yellow);color:var(--yellow)}
 .status.s-queued{border-color:var(--red);color:#ff8a7a}
 .status.s-posted{border-color:var(--blue);color:var(--blue)}
+.status.s-scheduled{border-color:#7bd88f;color:#7bd88f;background:#7bd88f22}
+#mainPanels[data-frame=paper] .status.s-scheduled{color:#1d6b33;border-color:#1d6b33}
+#mainPanels[data-frame=paper] .status.s-approved{color:#5c6610;border-color:#5c6610}
 
 /* library */
 .drop{border:2px dashed var(--line);border-radius:16px;padding:20px;text-align:center;color:var(--mute)}
@@ -784,7 +787,8 @@ const MONTHS=['January','February','March','April','May','June','July','August',
 const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const TYPES={recap:'Past recap',promo:'Future promo',flex:'Flex'};
 const FORMATS={post:'Post',carousel:'Carousel',story:'Story',reel:'Reel',highlight:'Highlight cover'};
-const STATUS={idea:'Idea',drafting:'Drafting',approval:'Needs approval',approved:'Approved',queued:'Queued to publish',posted:'Posted'};
+const STATUS={idea:'Idea',drafting:'Drafting',approval:'Needs approval',approved:'Approved',queued:'Queued to publish',scheduled:'Scheduled',posted:'Posted'};
+const fmtTime=t=>{if(!/^\d\d:\d\d$/.test(t||''))return '';let [h,m]=t.split(':').map(Number);const ap=h<12?'AM':'PM';h=h%12||12;return h+(m?':'+pad(m):'')+' '+ap};
 
 /* ---------- flower logo ---------- */
 const FLOWER=new Path2D('M7,2H27A17,17 0 0 1 44,19V41A4,4 0 0 1 40,45H19A17,17 0 0 1 2,28V7A5,5 0 0 1 7,2ZM13,10H26A10,10 0 0 1 36,20V35A2,2 0 0 1 34,37H20A10,10 0 0 1 10,27V13A3,3 0 0 1 13,10ZM74.5,33A12.5,12.5 0 1 1 49.5,33A12.5,12.5 0 1 1 74.5,33ZM28,49H41A3,3 0 0 1 44,52V78A4,4 0 0 1 40,82H16A4,4 0 0 1 12,78V65A16,16 0 0 1 28,49ZM52,50H69A12,12 0 0 1 81,62V66A16,16 0 0 1 65,82H65A16,16 0 0 1 49,66V53A3,3 0 0 1 52,50Z');
@@ -907,11 +911,11 @@ function renderCal(){
   $('#mixBar').innerHTML=mp.length?Object.keys(cnt).map(k=>`<span class="t-${k}" style="width:${cnt[k]/tot*100}%"></span>`).join(''):'';
   $('#mixKey').innerHTML=Object.keys(cnt).map(k=>`<span class="tag t-${k}">${TYPES[k]} ${cnt[k]}</span>`).join('');
   // up next
-  const up=sorted('posts','date').filter(p=>p.date>=t&&p.status!=='posted').slice(0,8);
+  const up=sorted('posts','date').filter(p=>p.date>=t&&p.status!=='posted').sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||''))).slice(0,10);
   $('#upNext').innerHTML=up.length?up.map(itemHtml).join(''):`<div class="empty small">Nothing planned yet. Tap a day on the calendar to plan a post, or build a campaign push.</div>`;
 }
 function itemHtml(p){const d=parse(p.date);const miss=[];if(!(p.media||[]).length)miss.push('needs media');if(!p.caption)miss.push('needs caption');
-  return `<button class="item" data-post="${esc(p.id)}"><span class="when">${d.getDate()}<small>${MON[d.getMonth()]}</small></span><span class="txt"><div>${esc(p.title||'Untitled')}</div><div class="small muted"><span class="tag t-${esc(p.type)}" style="font-size:11px;padding:0 6px">${esc(TYPES[p.type]||'')}</span> ${esc(FORMATS[p.format]||'')}${miss.length?' · '+miss.join(', '):''}</div></span><span class="status s-${esc(p.status)}">${esc(STATUS[p.status]||'Idea')}</span></button>`}
+  return `<button class="item" data-post="${esc(p.id)}"><span class="when">${d.getDate()}<small>${MON[d.getMonth()]}</small></span><span class="txt"><div>${esc(p.title||'Untitled')}</div><div class="small muted"><span class="tag t-${esc(p.type)}" style="font-size:11px;padding:0 6px">${esc(TYPES[p.type]||'')}</span> ${esc(FORMATS[p.format]||'')}${p.time?' · '+esc(DOW[d.getDay()]+' '+fmtTime(p.time)):''}${p.status==='scheduled'||p.status==='posted'?'':miss.length?' · '+miss.join(', '):''}</div></span><span class="status s-${esc(p.status)}">${esc(STATUS[p.status]||'Idea')}</span></button>`}
 document.addEventListener('click',e=>{const c=e.target.closest('[data-post]');if(c&&!c.closest('dialog')){e.stopPropagation();openPost(c.dataset.post);return}
   const d=e.target.closest('[data-day]');if(d)openPost(null,{date:d.dataset.day})});
 
@@ -936,7 +940,7 @@ function openPost(id,preset={}){
   <label>Brief for Claude<textarea id="pBrief" style="min-height:76px" placeholder="What it’s for, what it should say, any photo to use. Example: recap of Tuesday’s large group, worship photos, message was Psalm 23">${esc(p.brief||'')}</textarea></label>
   ${p.claudeNote?`<p class="why">${esc(p.claudeNote)}</p>`:''}
   <label>Notes<input id="pNotes" value="${esc(p.notes||'')}" placeholder="Who’s shooting, what to grab"></label>
-  <p class="small muted" style="margin:0">Approving marks it ready for you to post from Instagram. Nothing here posts by itself.</p>
+  ${p.status==='scheduled'?`<p class="why">Scheduled: Claude posts this to @paradigmchurch_cm on ${esc(DOW[parse(p.date).getDay()]+' '+MON[parse(p.date).getMonth()]+' '+parse(p.date).getDate())} at ${esc(fmtTime(p.time)||'the set time')} CT. To change or cancel it, tell Claude in chat; editing it here doesn’t move the schedule.</p>`:'<p class="small muted" style="margin:0">Approving marks it ready for you to post from Instagram. Nothing here posts by itself.</p>'}
   <div class="row">${id?'<button type="button" class="ghost" id="pDel">Delete</button>':''}<button type="button" class="ghost" id="pStudio">${p.design?'Adjust graphic':p.reelPlan?'Adjust reel':'Make it myself'}</button>${sample?`<button type="button" class="ghost" id="pMake">${p.design||p.reelPlan?'Have Claude redo it':'Have Claude make it'}</button>`:''}<span class="sp"></span>
   ${p.status==='approval'?'<button type="button" class="y" id="pApprove">Approve</button>':''}${p.status==='approved'?'<button type="button" class="y" id="pQueue">Publish to Instagram…</button>':''}${p.status==='approved'||p.status==='queued'?'<button type="button" id="pPosted">Mark posted</button>':''}
   <button type="button" class="go" id="pSave">Save</button></div>`;
@@ -1347,8 +1351,8 @@ async function loadResults(){
   }catch(e){$('#rsState').textContent=rsMsg(e)}
   rsBusy=false;$('#rsRefresh').disabled=false}
 $('#rsRefresh').onclick=loadResults;$('#rsRange').onchange=loadResults;
-function renderQueue(){const q=sorted('posts','date').filter(p=>p.status==='queued');
-  $('#rsQueue').innerHTML=q.length?q.map(itemHtml).join(''):'<p class="small muted" style="margin:0">Nothing queued. Approve a post, then choose Publish to Instagram.</p>';$('#rsCopyQ').disabled=!q.length}
+function renderQueue(){const s=sorted('posts','date').filter(p=>p.status==='scheduled');const q=sorted('posts','date').filter(p=>p.status==='queued');
+  $('#rsQueue').innerHTML=(s.length?'<div class="small muted">Scheduled: posts on its own at the set time</div>'+s.map(itemHtml).join(''):'')+(q.length?'<div class="small muted">Queued: waiting on your go in chat</div>'+q.map(itemHtml).join(''):'')+(!s.length&&!q.length?'<p class="small muted" style="margin:0">Nothing queued. Approve a post, then choose Publish to Instagram.</p>':'');$('#rsCopyQ').disabled=!q.length}
 $('#rsCopyQ').onclick=()=>{const q=sorted('posts','date').filter(p=>p.status==='queued');
   copy('Publish these queued posts from Social Media Lab to @paradigmchurch_cm (ask me before each one):\n\n'+q.map(p=>`• ${p.title||'Untitled'} (${FORMATS[p.format]}, planned ${p.date})\n  Files: ${(p.media||[]).map(id=>(D.media.get(id)||{}).name).filter(Boolean).join(', ')||'none attached'}\n  Caption: ${p.caption||'(none)'}`).join('\n\n'))};
 let rsLoaded=false;
@@ -1399,7 +1403,7 @@ function lblDetail(go){const t=today();
   if(go==='library'){const n=allMedia().length;return n?`${n} photos and videos`:'Store ministry photos and videos'}
   if(go==='studio')return 'Graphics in the house style';if(go==='reels')return 'Cut a reel to a sound';if(go==='captions')return 'Write and save captions';
   if(go==='campaigns'){const c=sorted('campaigns','added')[0];return c?c.name:'Run sign-up pushes'}
-  if(go==='results'){const q=sorted('posts','date').filter(p=>p.status==='queued').length;return q?`${q} queued to publish`:rsLast?`${rsLast.followers??'?'} followers`:'Reach, likes and the publish queue'}
+  if(go==='results'){const q=sorted('posts','date').filter(p=>p.status==='queued'||p.status==='scheduled').length;return q?`${q} scheduled or queued`:rsLast?`${rsLast.followers??'?'} followers`:'Reach, likes and the publish queue'}
   if(go==='orders'||go==='guy'){const a=ordersTodo().length,b=ordersReview().length;return jobBusy?'Working on it now':a||b?`${a} to make · ${b} to check`:'Hand Claude a brief'}
   return ''}
 function showLbl(o){if(curView!=='lab')return;const g=$('#hoverLbl');const isGuy=o.id==='guy';
@@ -1433,7 +1437,7 @@ function renderScene(){
   sv('text',{x:1266,y:262,'text-anchor':'middle','font-family':'Bebas Neue, Impact, sans-serif','font-size':40,fill:'#e3262f',transform:'rotate(5 1266 260)'},C,days==null?'?':days<0?'DONE':days);
   sv('text',{x:1266,y:286,'text-anchor':'middle','font-family':'Archivo, sans-serif','font-size':11,fill:'#555',transform:'rotate(5 1266 260)'},C,days==null?'set deadline':'days left');
   const posts=camp?sorted('posts','date').filter(p=>p.campaign===camp.id):[];
-  posts.slice(0,6).forEach((p,i)=>{const x=1090+i*38,yy=330+(i%2)*26;sv('rect',{x,y:yy,width:32,height:40,fill:p.status==='posted'?'#66C7FF':p.status==='approved'||p.status==='queued'?'#E5F674':'#f4f1ea',transform:`rotate(${i%2?4:-4} ${x+16} ${yy+20})`},C)});
+  posts.slice(0,6).forEach((p,i)=>{const x=1090+i*38,yy=330+(i%2)*26;sv('rect',{x,y:yy,width:32,height:40,fill:p.status==='posted'?'#66C7FF':p.status==='approved'||p.status==='queued'||p.status==='scheduled'?'#E5F674':'#f4f1ea',transform:`rotate(${i%2?4:-4} ${x+16} ${yy+20})`},C)});
   if(posts.length>1){const pts=posts.slice(0,6).map((p,i)=>`${1106+i*38},${334+(i%2)*26}`).join(' ');sv('polyline',{points:pts,fill:'none',stroke:'#e3262f','stroke-width':2},C)}
   [[1150,206],[1266,218],...posts.slice(0,6).map((p,i)=>[1106+i*38,334+(i%2)*26])].forEach(([x,yy])=>sv('circle',{cx:x,cy:yy,r:5,fill:'#e3262f'},C));
   if(!posts.length)sv('text',{x:1196,y:360,'text-anchor':'middle','font-family':'Archivo, sans-serif','font-size':14,fill:'#3b2814'},C,'Build the push to pin posts');
