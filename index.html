@@ -205,6 +205,10 @@ section[data-view].on{display:block}
 .tagbar button{flex:none;min-height:36px;font-size:12px;white-space:nowrap}
 .tagbar button[aria-pressed=true]{background:var(--yellow);color:#111;border-color:var(--yellow)}
 .tagbar .n,.chips .n{opacity:.65;margin-left:6px}
+.tagbar .sp{flex:1 0 8px}
+.tagbar.editing{border-color:var(--red)}
+.tagbar .del .x{margin-left:8px;font-weight:700}
+.tagbar .del:hover,.tagbar .del:focus-visible{background:var(--red);border-color:var(--red);color:#fff}
 .tagbar .tl{flex:none;font-family:var(--pxf);font-size:11px;color:var(--mute);text-transform:uppercase;padding-right:4px}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .th .ck{position:absolute;left:6px;top:6px;width:28px;height:28px;background:#000b;border:2px solid #fff;display:grid;place-items:center;font:700 16px/1 Archivo,sans-serif;color:#111}
@@ -898,7 +902,7 @@ function route(){routing=routing.then(async()=>{
   if(prev==='lab'){await tween(fitBox(ZB[v]));showView(v);return}
   showView(v);tween(fitBox(ZB[v]),500)})}
 $('#backLab').onclick=()=>{location.hash='lab'};
-addEventListener('keydown',e=>{if(e.key!=='Escape'||curView==='lab'||document.querySelector('dialog[open]'))return;if(curView==='library'&&libSelMode){setSelMode(false);return}location.hash='lab'});
+addEventListener('keydown',e=>{if(e.key!=='Escape'||curView==='lab'||document.querySelector('dialog[open]'))return;if(curView==='library'&&libTagEdit){libTagEdit=false;renderTagBar();return}if(curView==='library'&&libSelMode){setSelMode(false);return}location.hash='lab'});
 addEventListener('hashchange',route);
 
 /* =========================================================
@@ -984,7 +988,7 @@ function renderPick(){const ms=allMedia().filter(m=>m.kind!=='audio');
 /* =========================================================
    LIBRARY
    ========================================================= */
-let libF='all',libSel=null,libTag='',libSelMode=false,libLast=null;const libPick=new Set();
+let libF='all',libSel=null,libTag='',libSelMode=false,libLast=null,libTagEdit=false;const libPick=new Set();
 const LF={all:'All',image:'Photos',video:'Videos',graphic:'Graphics'};
 $('#libFilters').innerHTML=Object.entries(LF).map(([k,v])=>`<button class="sm" data-lf="${k}" aria-pressed="${k==='all'}">${v}</button>`).join('');
 $('#libFilters').onclick=e=>{const b=e.target.closest('[data-lf]');if(!b)return;libF=b.dataset.lf;$('#libFilters').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderLib()};
@@ -1000,12 +1004,20 @@ function libShown(){const q=$('#libSearch').value.toLowerCase().trim();
   return allMedia().filter(m=>{const tg=m.tags||[];return (libF==='all'||m.kind===libF)&&(!libTag||(libTag==='UNTAGGED'?!tg.length:tg.includes(libTag)))&&(!q||(m.name+' '+tg.join(' ')).toLowerCase().includes(q))})}
 function renderTagBar(){const tags=allTags();const none=allMedia().filter(m=>!(m.tags||[]).length).length;
   if(libTag&&libTag!=='UNTAGGED'&&!tags.some(([t])=>t===libTag))libTag='';if(libTag==='UNTAGGED'&&!none)libTag='';
-  $('#libTags').innerHTML=`<span class="tl">Tags</span><button class="sm" data-tg="" aria-pressed="${!libTag}">Everything</button>`+
+  if(!tags.length)libTagEdit=false;const bar=$('#libTags');bar.classList.toggle('editing',libTagEdit);
+  bar.innerHTML=libTagEdit?`<span class="tl">Delete a tag</span>`+
+    tags.map(([t,n])=>`<button class="sm del" data-del="${esc(t)}" aria-label="Delete tag ${esc(t)} from ${n} ${n===1?'item':'items'}">${esc(t)}<span class="n">${n}</span><span class="x" aria-hidden="true">×</span></button>`).join('')+
+    `<span class="sp"></span><button class="sm y" data-tedit>Done</button>`
+   :`<span class="tl">Tags</span><button class="sm" data-tg="" aria-pressed="${!libTag}">Everything</button>`+
     tags.map(([t,n])=>`<button class="sm" data-tg="${esc(t)}" aria-pressed="${libTag===t}">${esc(t)}<span class="n">${n}</span></button>`).join('')+
     (none?`<button class="sm ghost" data-tg="UNTAGGED" aria-pressed="${libTag==='UNTAGGED'}">Untagged<span class="n">${none}</span></button>`:'')+
-    (!tags.length?'<span class="tl" style="text-transform:none">Tag photos to sort them here</span>':'');
+    (!tags.length?'<span class="tl" style="text-transform:none">Tag photos to sort them here</span>':`<span class="sp"></span><button class="sm ghost" data-tedit aria-label="Edit tags">Edit tags</button>`);
   $('#tagList').innerHTML=tags.map(([t])=>`<option value="${esc(t)}">`).join('')}
-$('#libTags').onclick=e=>{const b=e.target.closest('[data-tg]');if(!b)return;libTag=b.dataset.tg;renderLib()};
+$('#libTags').onclick=e=>{
+  if(e.target.closest('[data-tedit]')){libTagEdit=!libTagEdit;renderTagBar();return}
+  const d=e.target.closest('[data-del]');if(d){const t=d.dataset.del;const ids=allMedia().filter(m=>(m.tags||[]).includes(t)).map(m=>m.id);
+    const c=retag(ids,x=>x.filter(y=>y!==t));toast(`Deleted tag “${t}” from ${c} ${c===1?'item':'items'}`,()=>retag(ids,x=>[...x,t]));return}
+  const b=e.target.closest('[data-tg]');if(!b)return;libTag=b.dataset.tg;renderLib()};
 function renderLib(){
   renderTagBar();
   const ms=libShown();
