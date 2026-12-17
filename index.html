@@ -7,7 +7,7 @@
 <meta name="claude:search" content="A social media workspace for a college ministry's Instagram, drawn as an illustrated 3D laboratory: click the wall calendar, bookshelf, creative station bench with beakers, projector and typewriter, campaign corkboard or results screen to zoom into each tool, while a doodle scientist works around the room. Plans recap, promo and flex posts, stores photos, makes branded graphics, cuts reels to a beat, saves captions, runs sign-up campaigns and shows post results. Dark theme with neon yellow, sky blue and a red-to-orange gradient.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Archivo:wght@400;500;700&family=Silkscreen:wght@400;700&family=Tiny5&family=Press+Start+2P&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Archivo:wght@400;500;700&family=Silkscreen:wght@400;700&family=Tiny5&family=Pixelify+Sans:wght@400&family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
 /* =========================================================
    LAB OS: a pixel interface. Every font sits on its own pixel grid
@@ -15,7 +15,7 @@
    only 16, 24, 32 or 48px and every edge lands on a whole pixel.
    ========================================================= */
 :root{color-scheme:dark;
-  --fb:Tiny5,"Silkscreen",monospace;          /* reading text */
+  --fb:"Pixelify Sans",Tiny5,monospace;          /* reading text */
   --fl:Silkscreen,Tiny5,monospace;            /* buttons, labels, tags */
   --fh:"Press Start 2P",Silkscreen,monospace; /* headings and numbers */
   --pxf:var(--fl);
@@ -1314,7 +1314,10 @@ let rsLoaded=false;
 let rsLast=null;
 function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const SW=400,SH=225,FLOOR=150,GY=208;
-const CV=$('#scene'),X=CV.getContext('2d');
+/* the camera stands right of centre and a little high: one vanishing point at VX,VY, the back corner at CX */
+const VX=330,VY=70,CX=80;
+const sc=x=>(VX-x)/(VX-CX),wy=(x,y)=>VY+(y-VY)*sc(x);
+const CV=$('#scene');let X=CV.getContext('2d');
 let NW=SW,NH=SH,S=3,OX=0,OY=0,narrow=false;
 const P={ink:'#0b0b0c',wall:'#17161d',wall2:'#1c1b23',seam:'#111017',floor:'#15141a',tile:'#1d1c24',tile2:'#24232c',cream:'#f4f1ea',paper:'#fbf9f4',red:'#e3262f',orange:'#ff7a1a',blue:'#66C7FF',yellow:'#E5F674',
   dimY:'#6f7a2c',wood:'#4a3524',wood2:'#6b4a2f',wood3:'#2b1f15',steel:'#2e2e36',steel2:'#3d3d48',steel3:'#222229',grey:'#9c978d',mute:'#6b665d',cork:'#b78a58',cork2:'#8f6639',green:'#5fbf6a',green2:'#2f7a3b'};
@@ -1343,7 +1346,7 @@ let flower=null;(()=>{const i=new Image();i.onload=()=>{const c=document.createE
 
 /* ---------- the stations ---------- */
 const HOT=[
-  {go:'library',label:'Bookshelf',r:[6,28,72,158]},
+  {go:'library',label:'Bookshelf',r:[12,0,68,176]},
   {go:'calendar',label:'Wall calendar',r:[82,26,76,86]},
   {go:'orders',label:'Orders for Claude',r:[158,32,90,72]},
   {go:'campaigns',label:'Campaign board',r:[252,30,82,76]},
@@ -1380,17 +1383,9 @@ function drawBG(){BG.width=NW;BG.height=NH;const keep=X;const g=BG.getContext('2
   r(-OX,FLOOR-6,NW,2,'#24232c');r(-OX,FLOOR-4,NW,4,'#2b2a33');
   g.fillStyle=P.floor;g.fillRect(0,OY+FLOOR,NW,NH-OY-FLOOR);
   [154,160,168,179,194,214,240].forEach((y,i)=>r(-OX,y,NW,1,i%2?P.tile2:P.tile));
-  const vx=200,vy=118;for(let i=-14;i<=14;i++){const bx=200+i*44;const k=(FLOOR-vy)/(NH-OY-vy);const tx=vx+(bx-vx)*k;
+  const vx=VX,vy=VY;for(let i=-26;i<=12;i++){const bx=VX+i*44;const k=(FLOOR-vy)/(NH-OY-vy);const tx=vx+(bx-vx)*k;
     let x0=tx,y0=FLOOR,x1=bx,y1=NH-OY,dx=Math.abs(x1-x0),dy=Math.abs(y1-y0),sx=x0<x1?1:-1,e=dx-dy;x0=Math.round(x0);x1=Math.round(x1);g.fillStyle=P.tile;
     for(let n=0;n<400;n++){g.fillRect(OX+x0,OY+y0,1,1);if(y0>=y1)break;const e2=2*e;if(e2>-dy){e-=dy;x0+=sx}if(e2<dx){e+=dx;y0+=1}}}
-  // bookshelf frame and books (the photo frames are drawn live)
-  r(8,44,66,140,P.wood3);r(8,44,4,140,P.wood2);r(70,44,4,140,P.wood);r(8,40,66,5,P.wood2);r(8,40,66,1,'#8a6440');
-  [70,98,126,154].forEach(y=>{r(12,y,58,3,P.wood2);r(12,y+3,58,1,P.wood3)});r(8,180,66,4,P.wood);
-  const RB=rng(7),cols=[P.blue,P.yellow,P.red,P.orange,P.cream,'#3b82c4','#3a3a44','#c2410c'];
-  BOOKS.length=0;[70,98,126,154,180].forEach((base,si)=>{if(si===4)return;let x=13;const top=si===0?47:[70,98,126][si-1]+4;
-    while(x<68){const w=3+Math.floor(RB()*3),h=Math.min(base-top,13+Math.floor(RB()*10)),c=cols[Math.floor(RB()*cols.length)];
-      if(RB()<.16&&x<52){BOOKS.push({x,y:base,slot:true});x+=11;continue}
-      if(x+w>69)break;r(x,base-h,w,h,c);r(x,base-h+3,w,1,'#0004');r(x+w-1,base-h,1,h,'#0003');x+=w+(RB()<.2?1:0)}});
   // workbench
   r(110,128,192,4,P.steel2);r(110,132,192,2,P.steel);r(112,134,188,52,P.steel3);r(112,134,188,1,'#16161b');
   [[116,58],[178,58],[240,56]].forEach(([x,w])=>{r(x,140,w,40,'#26262e');r(x,140,w,1,'#30303a');r(x+w/2-3,146,6,2,P.grey)});
@@ -1400,8 +1395,30 @@ function drawBG(){BG.width=NW;BG.height=NH;const keep=X;const g=BG.getContext('2
   r(330,150,66,4,P.wood2);r(330,154,66,3,P.wood);r(334,157,4,42,P.wood3);r(388,157,4,42,P.wood3);g.fillStyle=SHADE;g.fillRect(OX+328,OY+199,70,3);
   // neon sign box and calendar nail
   r(132,4,136,26,'#0f0f13');r(132,4,136,1,'#2a2a33');r(132,29,136,1,'#2a2a33');r(132,4,1,26,'#2a2a33');r(267,4,1,26,'#2a2a33');
-  r(120,28,2,2,P.grey)}
+  r(120,28,2,2,P.grey);r(268,5,2,25,'#1d1d24');
+  // the workbench top and its near end, seen from a little above
+  const f=.12,bY=Math.round(128+(VY-128)*f);for(let y=bY;y<128;y++){const k=(y-bY)/(128-bY);const L=Math.round(110+(VX-110)*f*(1-k)),Rr=Math.round(302+(VX-302)*f*(1-k));r(L,y,Rr-L,1,y===bY?'#26262e':y<bY+2?'#2e2e36':'#34343d')}
+  for(let x=302;x<302+Math.round((VX-302)*f);x++){const k=(x-302)/((VX-302)*f);r(x,Math.round(128+(VY-128)*f*k),1,Math.round(196-(128+(VY-128)*f*k)+(VY-196)*f*k),'#26262e')}
+  const dY=Math.round(150+(VY-150)*f);for(let y=dY;y<150;y++){const k=(y-dY)/(150-dY);const Rr=Math.round(396+(VX-396)*f*(1-k));r(330,y,Rr-330,1,y===dY?P.wood3:'#5a3f28')}
+  // left side wall, receding toward the corner
+  for(let x=-OX;x<CX;x++){const base=Math.round(wy(x,FLOOR));r(x,-OY,1,base+OY,x>CX-10?'#1c1a24':x>CX-30?'#221f2c':'#272433');for(let yy=-OY;yy<base;yy++)if((x===CX-10||x===CX-30||x===CX-11||x===CX-31)&&(x+yy)%2)r(x,yy,1,1,'#1c1a24');const bb=Math.max(2,Math.round(4*sc(x)));r(x,base-bb,1,bb,'#2b2a33');r(x,base-bb-1,1,1,'#24232c');
+    const z=1/sc(x),z2=1/sc(x+1);if(Math.floor(z/.07)!==Math.floor(z2/.07)){r(x,-OY,1,base-bb-1+OY,'#15141b');r(x+1,-OY,1,base-bb-1+OY,'#252330')}}
+  r(CX,-OY,1,FLOOR+OY,'#0d0c12');r(CX+1,-OY,1,FLOOR+OY,'#1f1e27');
+  drawShelfBase()}
 const BOOKS=[];
+/* the bookshelf stands against the left side wall: drawn flat here, then bent onto that wall every frame */
+const SX0=4,SY0=14,SBW=76,SBH=174,SB=document.createElement('canvas'),SL=document.createElement('canvas');SB.width=SL.width=SBW;SB.height=SL.height=SBH;
+const SHX0=14,SHX1=72,SHD=6,shY=v=>FLOOR-(184-v)*.82;
+function drawShelfBase(){const g=SB.getContext('2d');g.clearRect(0,0,SBW,SBH);const r=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x-SX0,y-SY0,w,h)};
+  r(8,44,66,140,P.wood3);r(8,44,4,140,P.wood2);r(70,44,4,140,P.wood);r(8,40,66,5,P.wood2);r(8,40,66,1,'#8a6440');
+  [70,98,126,154].forEach(y=>{r(12,y,58,3,P.wood2);r(12,y+3,58,1,P.wood3)});r(8,180,66,4,P.wood);
+  const RB=rng(7),cols=[P.blue,P.yellow,P.red,P.orange,P.cream,'#3b82c4','#3a3a44','#c2410c'];
+  BOOKS.length=0;[70,98,126,154,180].forEach((base,si)=>{if(si===4)return;let x=13;const top=si===0?47:[70,98,126][si-1]+4;
+    while(x<68){const w=3+Math.floor(RB()*3),h=Math.min(base-top,13+Math.floor(RB()*10)),c=cols[Math.floor(RB()*cols.length)];
+      if(RB()<.16&&x<52){BOOKS.push({x,y:base,slot:true});x+=11;continue}
+      if(x+w>69)break;r(x,base-h,w,h,c);r(x,base-h+3,w,1,'#0004');r(x+w-1,base-h,1,h,'#0003');x+=w+(RB()<.2?1:0)}});
+}
+
 
 /* ---------- live pieces ---------- */
 const SD={media:0,cal:null,todo:[],rev:0,camp:null,days:null,cposts:[],tv:null};
@@ -1428,26 +1445,29 @@ function drawMotes(t){MOTES.forEach(m=>{const y=Math.round(m.y-(t*m.s)%130+130)%
 function drawNeon(t){const flick=!RM&&((t%8000)>7100&&((t/90|0)%3===0));const c=flick?P.dimY:P.yellow;
   if(flower)X.drawImage(flower,140,11);text('SOCIAL MEDIA LAB',156,17,flick?'#3d4318':P.dimY,F8);text('SOCIAL MEDIA LAB',155,16,c,F8);
   R(262,10,6,6,P.ink);R(263,11,4,4,saveTeam?P.yellow:P.grey)}
-function drawClock(){const cx=36,cy=30;disc(cx,cy,12,P.ink);disc(cx,cy,10,'#e9e6df');for(let i=0;i<12;i++){const a=i*Math.PI/6;R(cx+Math.round(Math.sin(a)*9),cy-Math.round(Math.cos(a)*9),1,1,i%3?P.grey:P.ink)}
+function drawClock(){const cx=366,cy=50;disc(cx,cy,12,P.ink);disc(cx,cy,10,'#e9e6df');for(let i=0;i<12;i++){const a=i*Math.PI/6;R(cx+Math.round(Math.sin(a)*9),cy-Math.round(Math.cos(a)*9),1,1,i%3?P.grey:P.ink)}
   const d=new Date(),h=d.getHours()%12+d.getMinutes()/60,m=d.getMinutes()+d.getSeconds()/60,s=d.getSeconds();
   const hand=(a,l,c)=>line(cx,cy,cx+Math.round(Math.sin(a)*l),cy-Math.round(Math.cos(a)*l),c);hand(h/12*2*Math.PI,5,P.ink);hand(m/60*2*Math.PI,8,P.ink);hand(s/60*2*Math.PI,8,P.red);R(cx,cy,1,1,P.red)}
-function drawShelf(t){at(lift('library'),()=>{let n=SD.media;BOOKS.filter(b=>b.slot).forEach((b,i)=>{if(i>=Math.min(4,n)){return}R(b.x,b.y-12,10,12,P.cream);R(b.x+1,b.y-11,8,7,i%2?P.blue:P.red);R(b.x+1,b.y-7,8,3,i%2?'#3b82c4':P.orange);R(b.x+1,b.y-3,8,2,P.cream)});
-    const sw=RM?0:Math.round(Math.sin(t/900)*1);R(50,33,10,7,P.orange);R(50,33,10,1,'#ffa25a');line(55,33,50+sw,24,P.green);line(55,33,58+sw,22,P.green2);line(55,33,62+sw,27,P.green);line(55,33,53+sw,20,P.green2)})}
+function drawShelf(t){const keep=X;X=SL.getContext('2d');X.setTransform(1,0,0,1,0,0);X.clearRect(0,0,SBW,SBH);X.drawImage(SB,0,0);X.setTransform(1,0,0,1,-SX0,-SY0);(()=>{let n=SD.media;BOOKS.filter(b=>b.slot).forEach((b,i)=>{if(i>=Math.min(4,n)){return}R(b.x,b.y-12,10,12,P.cream);R(b.x+1,b.y-11,8,7,i%2?P.blue:P.red);R(b.x+1,b.y-7,8,3,i%2?'#3b82c4':P.orange);R(b.x+1,b.y-3,8,2,P.cream)});
+    const sw=RM?0:Math.round(Math.sin(t/900)*1);R(50,33,10,7,P.orange);R(50,33,10,1,'#ffa25a');line(55,33,50+sw,24,P.green);line(55,33,58+sw,22,P.green2);line(55,33,62+sw,27,P.green);line(55,33,53+sw,20,P.green2)})();X=keep;X.setTransform(1,0,0,1,OX,OY);const ly=lift('library');
+  const span=(x)=>{const t0=Math.round(wy(x,shY(SY0))),t1=Math.round(wy(x,shY(SY0+SBH)));return [t0+ly,t1-t0]};
+  {const [t0,h]=span(SHX0);for(let x=SHX0;x<SHX0+SHD;x++)R(x,t0+Math.round(2*sc(x)),1,h-Math.round(2*sc(x)),x===SHX0?P.wood3:P.wood2)}
+  for(let dx=SHX0;dx<SHX1;dx++){const u=(dx-SHX0)/(SHX1-SHX0),col=Math.min(SBW-1,Math.floor(2+u*72));const [t0,h]=span(dx);X.drawImage(SL,col,0,1,SBH,dx+SHD,t0,1,h)}}
 function drawCalendar(t){const swing=hov==='calendar'&&!RM?Math.round(Math.sin(t/120)):0;at(lift('calendar'),()=>{X.setTransform(1,0,0,1,OX+swing,OY+lift('calendar'));
-  line(120,29,86,35,P.grey);line(120,29,154,35,P.grey);R(85,36,72,74,'#0006');R(84,35,72,74,P.paper);R(84,35,72,12,P.red);R(84,44,72,3,P.orange);
+  line(120,29,86,35,P.grey);line(120,29,154,35,P.grey);R(85,36,72,74,'#0006');R(156,36,2,73,'#cfc7b6');R(84,35,72,74,P.paper);R(84,35,72,12,P.red);R(84,44,72,3,P.orange);
   for(let i=0;i<6;i++)R(89+i*13,34,3,3,P.ink);
   const c=SD.cal;if(c){text(c.label,120,38,'#fff',F8,'c');
     c.days.forEach(d=>{const cx=88+(d.i%7)*9,cy=50+Math.floor(d.i/7)*9;R(cx,cy,8,8,d.today?P.yellow:d.past?'#e2dccf':'#efe9dd');digits(d.d,cx+(d.d<10?3:1),cy+1,d.today?P.ink:'#5d5850');
       d.posts.forEach((ty,k)=>R(cx+k*3+1,cy+7,2,1,ty==='recap'?P.blue:ty==='flex'?'#9aab22':P.orange))})}
   if(hov==='calendar'){R(150,103,6,6,'#d8d1c2');R(154,107,2,2,'#0004')}
   X.setTransform(1,0,0,1,OX,OY)})}
-function drawBoard(t){at(lift('orders'),()=>{R(160,34,86,66,'#9a9aa2');R(161,35,84,64,'#c9c9cf');R(163,37,80,60,P.cream);
+function drawBoard(t){at(lift('orders'),()=>{R(246,35,2,65,'#6d6d75');R(160,34,86,66,'#9a9aa2');R(161,35,84,64,'#c9c9cf');R(163,37,80,60,P.cream);
   text('FOR CLAUDE',166,41,'#c0262d');R(166,48,44,1,'#c0262d');if(SD.rev)text(SD.rev+' TO CHECK',240,41,'#2f6fb0',T8,'r');
   const rows=SD.todo.slice(0,4);rows.forEach((p,i)=>{const y=53+i*10;const busy=making===p.id;R(166,y,6,6,'#2f6fb0');R(167,y+1,4,4,P.cream);
     if(busy&&Math.floor(t/250)%2===0){line(167,y+3,169,y+5,P.red);line(169,y+5,172,y,P.red)}text(fit(p.title,64),176,y,busy?P.red:'#1f3f66',T8)});
   if(!rows.length)text('Nothing on the list',203,64,P.mute,T8,'c');if(SD.todo.length>4)text('+'+(SD.todo.length-4)+' more',176,93,P.mute,T8);
   R(176,100,40,3,'#9a9aa2');R(182,98,10,2,P.red);R(196,98,10,2,P.blue)})}
-function drawCork(t){at(lift('campaigns'),()=>{R(254,34,80,70,P.wood);R(257,37,74,64,P.cork);const rc=rng(3);X.fillStyle=P.cork2;for(let i=0;i<70;i++)X.fillRect(258+Math.floor(rc()*72),38+Math.floor(rc()*62),1,1);
+function drawCork(t){at(lift('campaigns'),()=>{R(334,35,2,69,P.wood3);R(254,34,80,70,P.wood);R(257,37,74,64,P.cork);const rc=rng(3);X.fillStyle=P.cork2;for(let i=0;i<70;i++)X.fillRect(258+Math.floor(rc()*72),38+Math.floor(rc()*62),1,1);
   const fl=RM?0:Math.round(Math.sin(t/1400));R(260,40+fl,46,34,P.yellow);R(260,73+fl,46,1,'#b5c43a');R(282,39+fl,2,2,P.red);
   const lines=[''];(SD.camp||'No campaign yet').split(/\s+/).forEach(w=>{const cur=lines[lines.length-1];if(tSprite((cur+' '+w).trim(),T8,'#000').width<=40||!cur)lines[lines.length-1]=(cur+' '+w).trim();else lines.push(w)});
   lines.slice(0,3).forEach((l,i)=>text(i===2&&lines.length>3?fit(l+' '+lines.slice(3).join(' '),40):fit(l,40),263,43+i*9+fl,P.ink,T8));
@@ -1513,32 +1533,33 @@ function drawGuy(t){const x0=Math.round(gx),f=gFace,k=t/1000;
     else if(a==='write'){aF=-125+Math.sin(k*11)*12}else{aF=-100+Math.sin(k*2)*6;bob=Math.sin(k*2)>.8?-1:0}}
   if(RM){bob=0;step=0}
   if(gCheer>t){const c=(gCheer-t)/1400;hop=-Math.round(Math.abs(Math.sin(c*Math.PI*3))*6);aF=-160;aB=-160}
-  const y=bob+hop;
+  let y=bob+hop;
   X.fillStyle=SHADE;X.fillRect(x0-7,GY,15,2);
   // legs and shoes
-  G(-3+(step>0?1:0),-7+y,2,7-(step>0&&hop===0?1:0),P.ink);G(1-(step>0?1:0),-7+y,2,7-(step<0&&hop===0?1:0),P.ink);
+  G(-3+(step>0?1:0),-11+y,2,11-(step>0&&hop===0?1:0),P.ink);G(1-(step>0?1:0),-11+y,2,11-(step<0&&hop===0?1:0),P.ink);
   G(-3+(step>0?1:0),-1+y-(step>0&&hop===0?1:0),4,1,'#3a3a44');G(1-(step>0?1:0),-1+y-(step<0&&hop===0?1:0),4,1,'#3a3a44');
+  y-=4;
   // arm behind
-  const arm=(sx,sy,deg,c)=>{const a=deg*Math.PI/180;const ex=sx-Math.round(Math.sin(a)*7),ey=sy+Math.round(Math.cos(a)*7);
+  const arm=(sx,sy,deg,c)=>{const a=deg*Math.PI/180;const ex=sx-Math.round(Math.sin(a)*8),ey=sy+Math.round(Math.cos(a)*8);
     line(f>0?x0+sx:x0-sx,GY+sy+y,f>0?x0+ex:x0-ex,GY+ey+y,P.ink,2);line(f>0?x0+sx:x0-sx,GY+sy+y,f>0?x0+ex:x0-ex,GY+ey+y,c,1);return [f>0?x0+ex:x0-ex,GY+ey+y]};
-  arm(-3,-15,aB,'#d9d4c9');
+  arm(-3,-18,aB,'#d9d4c9');
   // coat
-  G(-6,-17+y,12,11,P.ink);G(-5,-16+y,10,10,P.cream);G(-7,-8+y,14,2,P.ink);G(-6,-8+y,12,1,P.cream);G(2,-16+y,3,10,'#d9d4c9');G(-1,-16+y,1,9,'#cfc9bd');G(2,-13+y,2,2,'#9fb0c0');G(3,-14+y,1,2,P.blue);
+  G(-6,-20+y,12,14,P.ink);G(-5,-19+y,10,13,P.cream);G(-7,-8+y,14,2,P.ink);G(-6,-8+y,12,1,P.cream);G(2,-19+y,3,13,'#d9d4c9');G(-1,-19+y,1,12,'#cfc9bd');G(2,-16+y,2,2,'#9fb0c0');G(3,-17+y,1,2,P.blue);G(-2,-13+y,1,1,P.ink);G(-2,-10+y,1,1,P.ink);
   // head
-  G(-4,-26+y,9,9,P.ink);G(-3,-25+y,7,7,P.cream);G(-3,-26+y,5,2,P.ink);G(-4,-27+y,3,1,P.ink);
-  G(-3,-23+y,8,2,P.yellow);G(2,-23+y,2,2,'#2f6fb0');
-  const blink=!RM&&(t%4600)>4450;G(3,-21+y,1,blink?1:2,P.ink);G(2,-18+y,2,1,P.ink);
-  if((jobBusy||gMode==='work')&&!RM&&Math.sin(k*(jobBusy?3:1.3))>.5)G(-5,-22+y,1,2,P.blue);
+  G(-4,-29+y,9,9,P.ink);G(-3,-28+y,7,7,P.cream);G(-3,-29+y,5,2,P.ink);G(-4,-30+y,3,1,P.ink);
+  G(-3,-26+y,8,2,P.yellow);G(2,-26+y,2,2,'#2f6fb0');
+  const blink=!RM&&(t%4600)>4450;G(3,-24+y,1,blink?1:2,P.ink);G(2,-21+y,2,1,P.ink);
+  if((jobBusy||gMode==='work')&&!RM&&Math.sin(k*(jobBusy?3:1.3))>.5)G(-5,-25+y,1,2,P.blue);
   // front arm and the thing he is holding
-  const [hx,hy]=arm(3,-15,aF,P.cream);R(hx,hy,2,2,P.cream);const hp=gHeld;
+  const [hx,hy]=arm(3,-18,aF,P.cream);R(hx,hy,2,2,P.cream);const hp=gHeld;
   if(hp==='book'){R(hx-1,hy-5,5,6,P.blue);R(hx,hy-4,3,1,'#0004')}else if(hp==='marker'){R(hx,hy-5,1,6,P.red)}else if(hp==='beaker'){R(hx-1,hy-4,5,5,'#cfd3da');R(hx,hy-2,3,3,P.orange)}
   else if(hp==='reel'){disc(hx+1,hy-3,3,'#e9e6df');disc(hx+1,hy-3,2,'#151519');R(hx+1,hy-3,1,1,P.blue)}else if(hp==='paper'){R(hx-1,hy-5,5,6,P.cream);R(hx,hy-3,3,1,P.grey)}else if(hp==='pin'){R(hx,hy-2,2,2,P.red)}
-  if(gCheer>t){R(x0-2,GY-36+y,5,5,P.yellow);R(x0-1,GY-31+y,3,2,P.grey);if(Math.floor(t/120)%2){R(x0-5,GY-35+y,1,1,P.yellow);R(x0+5,GY-35+y,1,1,P.yellow);R(x0,GY-39+y,1,1,P.yellow)}}
-  if(hov==='guy'&&Math.floor(t/400)%2===0){R(x0-9,GY-30,3,1,P.yellow);R(x0-9,GY-30,1,3,P.yellow);R(x0+7,GY-30,3,1,P.yellow);R(x0+9,GY-30,1,3,P.yellow)}
-  Object.assign(guyBtn.style,{left:(OX+x0-8)*S+'px',top:(OY+GY-30)*S+'px',width:16*S+'px',height:32*S+'px'})}
+  if(gCheer>t){R(x0-2,GY-39+y,5,5,P.yellow);R(x0-1,GY-34+y,3,2,P.grey);if(Math.floor(t/120)%2){R(x0-5,GY-38+y,1,1,P.yellow);R(x0+5,GY-38+y,1,1,P.yellow);R(x0,GY-42+y,1,1,P.yellow)}}
+  if(hov==='guy'&&Math.floor(t/400)%2===0){R(x0-9,GY-37,3,1,P.yellow);R(x0-9,GY-37,1,3,P.yellow);R(x0+7,GY-37,3,1,P.yellow);R(x0+9,GY-37,1,3,P.yellow)}
+  Object.assign(guyBtn.style,{left:(OX+x0-8)*S+'px',top:(OY+GY-37)*S+'px',width:16*S+'px',height:39*S+'px'})}
 function placeSay(){const el=$('#say');if(!sayTxt||curView!=='lab'){el.classList.remove('on');return}el.textContent=sayTxt;el.classList.add('on');
   const w=el.offsetWidth,h=el.offsetHeight,cx=(OX+Math.round(gx))*S;let l=Math.round(cx-w/2);const maxL=NW*S-w-8;l=Math.max(8,Math.min(maxL,l));
-  el.style.left=l+'px';el.style.top=Math.round((OY+GY-34)*S-h-12)+'px';el.style.setProperty('--tail',Math.max(8,Math.min(w-20,cx-l-6))+'px')}
+  el.style.left=l+'px';el.style.top=Math.round((OY+GY-41)*S-h-12)+'px';el.style.setProperty('--tail',Math.max(8,Math.min(w-20,cx-l-6))+'px')}
 
 /* ---------- one frame ---------- */
 function draw(t){if(bgDirty){drawBG();bgDirty=false}X.setTransform(1,0,0,1,0,0);X.drawImage(BG,0,0);X.setTransform(1,0,0,1,OX,OY);
