@@ -7,7 +7,7 @@
 <meta name="claude:search" content="A social media workspace for a college ministry's Instagram, drawn as an illustrated 3D laboratory: click the wall calendar, bookshelf, creative station bench with beakers, projector and typewriter, campaign corkboard or results screen to zoom into each tool, while a doodle scientist works around the room. Plans recap, promo and flex posts, stores photos, makes branded graphics, cuts reels to a beat, saves captions, runs sign-up campaigns and shows post results. Dark theme with neon yellow, sky blue and a red-to-orange gradient.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Archivo:wght@400;500;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Archivo:wght@400;500;700&family=Silkscreen:wght@400;700&family=Pixelify+Sans:wght@400..700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#0b0b0c;--panel:#151517;--panel2:#1e1e21;--line:#2c2c31;--ink:#f4f1ea;--mute:#a7a39b;--red:#e3262f;--orange:#ff7a1a;--blue:#66C7FF;--yellow:#E5F674;--grad:linear-gradient(100deg,#e3262f,#ff7a1a)}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
@@ -344,6 +344,43 @@ input,select,textarea{font-family:Archivo,system-ui,sans-serif;text-transform:no
 .item,.opt,.picker>span{font-family:Archivo,system-ui,sans-serif}
 .item .status,.item .tag{font-family:var(--pxf)}
 @media(max-width:640px){.fhead strong{font-size:16px}}
+/* pixel everywhere: headings, numbers and the lab's own lettering */
+h1,h2,h3,.big,.stat b,.item .when,.tpl strong,.th.audio,.step .d,.camp-hero h2{font-family:var(--pxf)!important;font-weight:700;letter-spacing:0;text-transform:uppercase;line-height:1.15}
+h2{font-size:clamp(20px,2.6vw,30px)}h3{font-size:17px}
+#scene{shape-rendering:crispEdges}
+.camp-hero h2{font-size:clamp(24px,3.6vw,44px)}
+.big{font-size:clamp(36px,5vw,60px)}
+.stat b{font-size:clamp(26px,3.2vw,40px)}
+.item .when{font-size:15px}
+.tpl strong{font-size:15px}
+.th.audio{font-size:14px}
+.step .d{font-size:14px}
+#scCalMonth{font-family:Silkscreen,monospace;font-weight:700;font-size:28px}
+#bench text{font-family:Silkscreen,monospace;font-weight:700;font-size:18px}
+.th .n{border-radius:0}
+.dvlist,.drow .ic{border-radius:0}
+/* pixel everywhere, part two: running text, typing boxes and native controls */
+:root{--pxb:"Pixelify Sans",Archivo,system-ui,sans-serif;--sel:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' shape-rendering='crispEdges' fill='%23a7a39b'%3E%3Crect width='12' height='2'/%3E%3Crect x='2' y='2' width='8' height='2'/%3E%3Crect x='4' y='4' width='4' height='2'/%3E%3C/svg%3E")}
+body,.check,input,select,textarea,.item,.opt,.picker>span,.drow{font-family:var(--pxb)}
+.ig,.ig *{font-family:Archivo,system-ui,sans-serif}
+::selection{background:var(--yellow);color:#111}
+select:not([multiple]){-webkit-appearance:none;appearance:none;padding-right:36px;background-image:var(--sel);background-repeat:no-repeat;background-position:right 12px center;background-size:12px 8px}
+#mainPanels[data-frame=paper] select:not([multiple]){background-image:var(--sel);background-repeat:no-repeat;background-position:right 12px center;background-size:12px 8px}
+input[type=checkbox]{-webkit-appearance:none;appearance:none;width:22px;height:22px;min-height:0;padding:0;margin:0;flex:none;border:2px solid var(--mute);border-radius:0;background:#0f0f11;cursor:pointer}
+input[type=checkbox]:checked{background:var(--yellow)!important;border-color:var(--yellow);box-shadow:inset 0 0 0 3px #0b0b0c}
+input[type=range]{-webkit-appearance:none;appearance:none;background:none!important;border:0;min-height:32px;height:32px;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:8px;background:var(--line);border:0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:24px;margin-top:-8px;background:var(--yellow);border:3px solid #0b0b0c;border-radius:0}
+input[type=range]::-moz-range-track{height:8px;background:var(--line);border:0}
+input[type=range]::-moz-range-progress{height:8px;background:var(--yellow)}
+input[type=range]::-moz-range-thumb{width:12px;height:20px;background:var(--yellow);border:3px solid #0b0b0c;border-radius:0}
+::-webkit-scrollbar{width:14px;height:14px;background:var(--panel2)}
+::-webkit-scrollbar-thumb{background:var(--mute);border:4px solid var(--panel2);border-radius:0}
+::-webkit-scrollbar-thumb:hover{background:var(--yellow)}
+::-webkit-scrollbar-corner{background:var(--panel2)}
+.orow .gthumb,.clip .pv,.th .k,.stage canvas:not(.round){border-radius:0}
+.obj{transition-timing-function:steps(3,end)}
+#mainPanels{animation-timing-function:steps(4,end)}
 </style>
 </head>
 <body>
@@ -363,8 +400,11 @@ input,select,textarea{font-family:Archivo,system-ui,sans-serif;text-transform:no
       <linearGradient id="gBench" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3a43"/><stop offset="1" stop-color="#2a2a31"/></linearGradient>
       <filter id="fGlow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
       <filter id="fSoft"><feGaussianBlur stdDeviation="10"/></filter>
+      <filter id="fPixW" filterUnits="userSpaceOnUse" x="0" y="0" width="1600" height="900"><feFlood x="3" y="3" width="2" height="2"/><feComposite x="0" y="0" width="8" height="8"/><feTile result="t"/><feComposite in="SourceGraphic" in2="t" operator="in"/><feMorphology operator="dilate" radius="4"/></filter>
+      <filter id="fPixG" filterUnits="userSpaceOnUse" x="-64" y="-200" width="128" height="216"><feFlood x="-61" y="-197" width="2" height="2"/><feComposite x="-64" y="-200" width="8" height="8"/><feTile result="t"/><feComposite in="SourceGraphic" in2="t" operator="in"/><feMorphology operator="dilate" radius="4"/></filter>
     </defs>
 
+    <g id="pixWorld">
     <!-- room -->
     <polygon points="200,0 1400,0 1400,600 200,600" fill="url(#gWall)"/>
     <polygon points="0,0 200,0 200,600 0,900" fill="url(#gSideL)"/>
@@ -379,12 +419,10 @@ input,select,textarea{font-family:Archivo,system-ui,sans-serif;text-transform:no
 
     <!-- neon sign -->
     <g transform="translate(800 96)">
-      <rect x="-250" y="-62" width="500" height="118" rx="18" fill="#101014" stroke="#2c2c33" stroke-width="3"/>
-      <g filter="url(#fGlow)" class="neon">
-        <g transform="translate(-232 -44) scale(.98)"><path id="scNeonFlower" fill="#E5F674" fill-rule="evenodd"/></g>
-        <text x="-130" y="30" font-family="Bebas Neue, Impact, sans-serif" font-size="78" fill="#E5F674">SOCIAL MEDIA LAB</text>
+      <g filter="url(#fGlow)" class="neon" display="none">
+        <g transform="translate(-56 -44) scale(.98)"><path id="scNeonFlower" fill="#E5F674" fill-rule="evenodd"/></g>
       </g>
-      <g id="scSave" class="hov" data-label="Connecting" data-lx="800" data-ly="196"><circle cx="232" cy="-44" r="11" fill="#0b0b0c"/><circle id="scSaveDot" cx="232" cy="-44" r="6" fill="#a7a39b"/></g>
+      <g id="scSave" class="hov" data-label="Connecting" data-lx="800" data-ly="196"><circle cx="0" cy="-44" r="11" fill="#0b0b0c"/><circle id="scSaveDot" cx="0" cy="-44" r="6" fill="#a7a39b"/></g>
     </g>
 
     <!-- clock -->
@@ -430,14 +468,24 @@ input,select,textarea{font-family:Archivo,system-ui,sans-serif;text-transform:no
       <g id="scCork"></g>
     </g>
 
-    <!-- RESULTS SCREEN on right wall -->
-    <g class="obj" data-go="results" data-label="Results" data-lx="1500" data-ly="560" tabindex="0" role="button" aria-label="Results screen">
-      <g transform="matrix(1,.625,0,1.25,1400,-62.5)">
+    <!-- RESULTS DESK -->
+    <g id="resultsDesk">
+      <ellipse cx="1468" cy="852" rx="130" ry="12" fill="#000" opacity=".5"/>
+      <g fill="#2b1f15"><rect x="1360" y="660" width="12" height="190"/><rect x="1563" y="660" width="12" height="190"/><rect x="1378" y="650" width="10" height="170" opacity=".7"/><rect x="1547" y="650" width="10" height="170" opacity=".7"/></g>
+      <polygon points="1345,640 1590,640 1566,606 1366,606" fill="url(#gWood)"/>
+      <line x1="1345" y1="640" x2="1590" y2="640" stroke="#5a4230" stroke-width="3"/>
+      <rect x="1345" y="640" width="245" height="22" fill="#3a2a1d"/>
+    </g>
+
+    <!-- RESULTS SCREEN on the desk -->
+    <g class="obj" data-go="results" data-label="Results" data-lx="1468" data-ly="446" tabindex="0" role="button" aria-label="Results screen">
+      <g transform="translate(1367 318)">
         <rect x="18" y="150" width="166" height="132" rx="8" fill="#050507" stroke="#33333b" stroke-width="5"/>
         <rect x="28" y="160" width="146" height="112" rx="3" fill="#0d1a22"/>
         <g id="scTV"></g>
         <rect class="scan" x="28" y="160" width="146" height="5" fill="#66C7FF" opacity=".12"/>
         <rect x="90" y="282" width="20" height="16" fill="#26262c"/>
+        <rect x="68" y="296" width="64" height="7" rx="3" fill="#26262c"/>
       </g>
     </g>
 
@@ -517,6 +565,8 @@ input,select,textarea{font-family:Archivo,system-ui,sans-serif;text-transform:no
     </g>
 
 
+
+    </g>
 
     <!-- doodle scientist -->
     <g id="guy" transform="translate(500 868)">
