@@ -1315,7 +1315,7 @@ let rsLast=null;
 function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const SW=400,SH=225,FLOOR=150,GY=208;
 /* the camera stands right of centre and a little high: one vanishing point at VX,VY, the back corner at CX */
-const VX=330,VY=70,CX=80;
+const VX=330,VY=70,CX=80,BDY=28; /* BDY: how far the workbench sits toward the viewer */
 const sc=x=>(VX-x)/(VX-CX),wy=(x,y)=>VY+(y-VY)*sc(x);
 const CV=$('#scene');let X=CV.getContext('2d');
 let NW=SW,NH=SH,S=3,OX=0,OY=0,narrow=false;
@@ -1350,9 +1350,9 @@ const HOT=[
   {go:'calendar',label:'Wall calendar',r:[82,26,76,86]},
   {go:'orders',label:'Orders for Claude',r:[158,32,90,72]},
   {go:'campaigns',label:'Campaign board',r:[252,30,82,76]},
-  {go:'studio',label:'Graphics',r:[116,96,58,34]},
-  {go:'reels',label:'Reels',r:[178,94,48,36]},
-  {go:'captions',label:'Captions',r:[228,88,52,42]},
+  {go:'studio',label:'Graphics',r:[116,96+BDY,58,34]},
+  {go:'reels',label:'Reels',r:[178,94+BDY,48,36]},
+  {go:'captions',label:'Captions',r:[228,88+BDY,52,42]},
   {go:'results',label:'Results screen',r:[332,104,64,52]},
   {id:'save',label:'Connecting',r:[262,8,10,10]}];
 const hot=$('#hot');let hov='',saveTeam=false;
@@ -1386,29 +1386,34 @@ function drawBG(){BG.width=NW;BG.height=NH;const keep=X;const g=BG.getContext('2
   const vx=VX,vy=VY;for(let i=-26;i<=12;i++){const bx=VX+i*44;const k=(FLOOR-vy)/(NH-OY-vy);const tx=vx+(bx-vx)*k;
     let x0=tx,y0=FLOOR,x1=bx,y1=NH-OY,dx=Math.abs(x1-x0),dy=Math.abs(y1-y0),sx=x0<x1?1:-1,e=dx-dy;x0=Math.round(x0);x1=Math.round(x1);g.fillStyle=P.tile;
     for(let n=0;n<400;n++){g.fillRect(OX+x0,OY+y0,1,1);if(y0>=y1)break;const e2=2*e;if(e2>-dy){e-=dy;x0+=sx}if(e2<dx){e+=dx;y0+=1}}}
-  // workbench
-  r(110,128,192,4,P.steel2);r(110,132,192,2,P.steel);r(112,134,188,52,P.steel3);r(112,134,188,1,'#16161b');
-  [[116,58],[178,58],[240,56]].forEach(([x,w])=>{r(x,140,w,40,'#26262e');r(x,140,w,1,'#30303a');r(x+w/2-3,146,6,2,P.grey)});
-  r(112,186,4,10,P.steel);r(296,186,4,10,P.steel);
-  g.fillStyle=SHADE;g.fillRect(OX+108,OY+196,198,4);
+  g.fillStyle=SHADE;g.fillRect(OX+108,OY+196+BDY,198,4);
   // results desk
   r(330,150,66,4,P.wood2);r(330,154,66,3,P.wood);r(334,157,4,42,P.wood3);r(388,157,4,42,P.wood3);g.fillStyle=SHADE;g.fillRect(OX+328,OY+199,70,3);
   // neon sign box and calendar nail
   r(132,4,136,26,'#0f0f13');r(132,4,136,1,'#2a2a33');r(132,29,136,1,'#2a2a33');r(132,4,1,26,'#2a2a33');r(267,4,1,26,'#2a2a33');
   r(120,28,2,2,P.grey);r(268,5,2,25,'#1d1d24');
-  // the workbench top and its near end, seen from a little above
-  const f=.12,bY=Math.round(128+(VY-128)*f);for(let y=bY;y<128;y++){const k=(y-bY)/(128-bY);const L=Math.round(110+(VX-110)*f*(1-k)),Rr=Math.round(302+(VX-302)*f*(1-k));r(L,y,Rr-L,1,y===bY?'#26262e':y<bY+2?'#2e2e36':'#34343d')}
-  for(let x=302;x<302+Math.round((VX-302)*f);x++){const k=(x-302)/((VX-302)*f);r(x,Math.round(128+(VY-128)*f*k),1,Math.round(196-(128+(VY-128)*f*k)+(VY-196)*f*k),'#26262e')}
+  const f=.12;
   const dY=Math.round(150+(VY-150)*f);for(let y=dY;y<150;y++){const k=(y-dY)/(150-dY);const Rr=Math.round(396+(VX-396)*f*(1-k));r(330,y,Rr-330,1,y===dY?P.wood3:'#5a3f28')}
   // left side wall, receding toward the corner
   for(let x=-OX;x<CX;x++){const base=Math.round(wy(x,FLOOR));r(x,-OY,1,base+OY,x>CX-10?'#1c1a24':x>CX-30?'#221f2c':'#272433');for(let yy=-OY;yy<base;yy++)if((x===CX-10||x===CX-30||x===CX-11||x===CX-31)&&(x+yy)%2)r(x,yy,1,1,'#1c1a24');const bb=Math.max(2,Math.round(4*sc(x)));r(x,base-bb,1,bb,'#2b2a33');r(x,base-bb-1,1,1,'#24232c');
     const z=1/sc(x),z2=1/sc(x+1);if(Math.floor(z/.07)!==Math.floor(z2/.07)){r(x,-OY,1,base-bb-1+OY,'#15141b');r(x+1,-OY,1,base-bb-1+OY,'#252330')}}
   r(CX,-OY,1,FLOOR+OY,'#0d0c12');r(CX+1,-OY,1,FLOOR+OY,'#1f1e27');
-  drawShelfBase()}
+  drawShelfBase();drawBench()}
+/* the workbench sits on its own layer so the scientist can stand behind it */
+const BENCH=document.createElement('canvas');
+function drawBench(){BENCH.width=NW;BENCH.height=NH;const g=BENCH.getContext('2d'),f=.12;const r=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(OX+x,OY+BDY+y,w,h)};
+  // workbench
+  r(110,128,192,4,P.steel2);r(110,132,192,2,P.steel);r(112,134,188,52,P.steel3);r(112,134,188,1,'#16161b');
+  [[116,58],[178,58],[240,56]].forEach(([x,w])=>{r(x,140,w,40,'#26262e');r(x,140,w,1,'#30303a');r(x+w/2-3,146,6,2,P.grey)});
+  r(112,186,4,10,P.steel);r(296,186,4,10,P.steel);
+  // the workbench top and its near end, seen from a little above
+  const bY=Math.round(128+(VY-128)*f);for(let y=bY;y<128;y++){const k=(y-bY)/(128-bY);const L=Math.round(110+(VX-110)*f*(1-k)),Rr=Math.round(302+(VX-302)*f*(1-k));r(L,y,Rr-L,1,y===bY?'#26262e':y<bY+2?'#2e2e36':'#34343d')}
+  for(let x=302;x<302+Math.round((VX-302)*f);x++){const k=(x-302)/((VX-302)*f);r(x,Math.round(128+(VY-128)*f*k),1,Math.round(196-(128+(VY-128)*f*k)+(VY-196)*f*k),'#26262e')}
+}
 const BOOKS=[];
 /* the bookshelf stands against the left side wall: drawn flat here, then bent onto that wall every frame */
 const SX0=4,SY0=14,SBW=76,SBH=174,SB=document.createElement('canvas'),SL=document.createElement('canvas');SB.width=SL.width=SBW;SB.height=SL.height=SBH;
-const SHX0=14,SHX1=72,SHD=6,shY=v=>FLOOR-(184-v)*.82;
+const SHX0=12,SHX1=70,SHD=10,shY=v=>FLOOR-(184-v)*.82;
 function drawShelfBase(){const g=SB.getContext('2d');g.clearRect(0,0,SBW,SBH);const r=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x-SX0,y-SY0,w,h)};
   r(8,44,66,140,P.wood3);r(8,44,4,140,P.wood2);r(70,44,4,140,P.wood);r(8,40,66,5,P.wood2);r(8,40,66,1,'#8a6440');
   [70,98,126,154].forEach(y=>{r(12,y,58,3,P.wood2);r(12,y+3,58,1,P.wood3)});r(8,180,66,4,P.wood);
@@ -1416,7 +1421,10 @@ function drawShelfBase(){const g=SB.getContext('2d');g.clearRect(0,0,SBW,SBH);co
   BOOKS.length=0;[70,98,126,154,180].forEach((base,si)=>{if(si===4)return;let x=13;const top=si===0?47:[70,98,126][si-1]+4;
     while(x<68){const w=3+Math.floor(RB()*3),h=Math.min(base-top,13+Math.floor(RB()*10)),c=cols[Math.floor(RB()*cols.length)];
       if(RB()<.16&&x<52){BOOKS.push({x,y:base,slot:true});x+=11;continue}
-      if(x+w>69)break;r(x,base-h,w,h,c);r(x,base-h+3,w,1,'#0004');r(x+w-1,base-h,1,h,'#0003');x+=w+(RB()<.2?1:0)}});
+      if(x+w>69)break;BOOKS.push({x,y:base-h,w,h,c});r(x,base-h,w,h,c);r(x,base-h+3,w,1,'#0004');r(x+w-1,base-h,1,h,'#0003');x+=w+(RB()<.2?1:0)}});
+  [[44,70],[73,98],[101,126],[129,154],[157,180]].forEach(([t0,b0])=>{r(65,t0,5,b0-t0,'#3b2a1b');r(65,t0,1,b0-t0,'#2b1f15');g.fillStyle='rgba(0,0,0,.45)';for(let yy=t0;yy<b0;yy++)for(let xx=12;xx<16;xx++)if((xx+yy)%2===0&&xx-12<=(yy-t0)%4)g.fillRect(xx-SX0,yy-SY0,1,1)});
+  [98,126,154,180].forEach(y=>{r(12,y-2,58,2,'#7a5636');r(12,y-2,58,1,'#8f6a45')});r(12,73,58,2,'#21170f');r(12,45,58,2,'#21170f');
+  r(8,40,66,1,'#a07650');r(8,44,1,140,'#7a5636');r(73,44,1,140,'#2b1f15');
 }
 
 
@@ -1448,10 +1456,12 @@ function drawNeon(t){const flick=!RM&&((t%8000)>7100&&((t/90|0)%3===0));const c=
 function drawClock(){const cx=366,cy=50;disc(cx,cy,12,P.ink);disc(cx,cy,10,'#e9e6df');for(let i=0;i<12;i++){const a=i*Math.PI/6;R(cx+Math.round(Math.sin(a)*9),cy-Math.round(Math.cos(a)*9),1,1,i%3?P.grey:P.ink)}
   const d=new Date(),h=d.getHours()%12+d.getMinutes()/60,m=d.getMinutes()+d.getSeconds()/60,s=d.getSeconds();
   const hand=(a,l,c)=>line(cx,cy,cx+Math.round(Math.sin(a)*l),cy-Math.round(Math.cos(a)*l),c);hand(h/12*2*Math.PI,5,P.ink);hand(m/60*2*Math.PI,8,P.ink);hand(s/60*2*Math.PI,8,P.red);R(cx,cy,1,1,P.red)}
-function drawShelf(t){const keep=X;X=SL.getContext('2d');X.setTransform(1,0,0,1,0,0);X.clearRect(0,0,SBW,SBH);X.drawImage(SB,0,0);X.setTransform(1,0,0,1,-SX0,-SY0);(()=>{let n=SD.media;BOOKS.filter(b=>b.slot).forEach((b,i)=>{if(i>=Math.min(4,n)){return}R(b.x,b.y-12,10,12,P.cream);R(b.x+1,b.y-11,8,7,i%2?P.blue:P.red);R(b.x+1,b.y-7,8,3,i%2?'#3b82c4':P.orange);R(b.x+1,b.y-3,8,2,P.cream)});
+function drawShelf(t){const keep=X;X=SL.getContext('2d');X.setTransform(1,0,0,1,0,0);X.clearRect(0,0,SBW,SBH);X.drawImage(SB,0,0);X.setTransform(1,0,0,1,-SX0,-SY0);(()=>{let n=SD.media;BOOKS.filter(b=>b.slot).forEach((b,i)=>{if(i>=Math.min(4,n)){return}R(b.x,b.y-12,10,12,P.cream);R(b.x+1,b.y-11,8,7,i%2?P.blue:P.red);R(b.x+1,b.y-7,8,3,i%2?'#3b82c4':P.orange);R(b.x+1,b.y-3,8,2,P.cream)});if(gBook){R(gBook.x,gBook.y,gBook.w,gBook.h,'#1d140d');R(gBook.x,gBook.y+gBook.h-1,gBook.w,1,'#0c0805')}
     const sw=RM?0:Math.round(Math.sin(t/900)*1);R(50,33,10,7,P.orange);R(50,33,10,1,'#ffa25a');line(55,33,50+sw,24,P.green);line(55,33,58+sw,22,P.green2);line(55,33,62+sw,27,P.green);line(55,33,53+sw,20,P.green2)})();X=keep;X.setTransform(1,0,0,1,OX,OY);const ly=lift('library');
   const span=(x)=>{const t0=Math.round(wy(x,shY(SY0))),t1=Math.round(wy(x,shY(SY0+SBH)));return [t0+ly,t1-t0]};
-  {const [t0,h]=span(SHX0);for(let x=SHX0;x<SHX0+SHD;x++)R(x,t0+Math.round(2*sc(x)),1,h-Math.round(2*sc(x)),x===SHX0?P.wood3:P.wood2)}
+  {const [t0,h]=span(SHX0);X.fillStyle=SHADE;for(let x=SHX0;x<SHX1+SHD;x++){const [a,hh]=span(x-SHD);const fy=a+hh;X.fillRect(x+4,fy,1,Math.round(4*sc(x)))}
+   for(let x=SHX0;x<SHX0+SHD;x++){const k=(x-SHX0)/SHD;R(x,t0+Math.round(2*sc(x)),1,h-Math.round(2*sc(x)),x===SHX0?'#9a7048':k<.3?P.wood:k<.7?P.wood2:'#5a3f28')}
+   R(SHX0,t0+Math.round(2*sc(SHX0)),SHD,2,'#8a6440');R(SHX0,t0+h-3,SHD,3,P.wood3)}
   for(let dx=SHX0;dx<SHX1;dx++){const u=(dx-SHX0)/(SHX1-SHX0),col=Math.min(SBW-1,Math.floor(2+u*72));const [t0,h]=span(dx);X.drawImage(SL,col,0,1,SBH,dx+SHD,t0,1,h)}}
 function drawCalendar(t){const swing=hov==='calendar'&&!RM?Math.round(Math.sin(t/120)):0;at(lift('calendar'),()=>{X.setTransform(1,0,0,1,OX+swing,OY+lift('calendar'));
   line(120,29,86,35,P.grey);line(120,29,154,35,P.grey);R(85,36,72,74,'#0006');R(156,36,2,73,'#cfc7b6');R(84,35,72,74,P.paper);R(84,35,72,12,P.red);R(84,44,72,3,P.orange);
@@ -1475,7 +1485,7 @@ function drawCork(t){at(lift('campaigns'),()=>{R(334,35,2,69,P.wood3);R(254,34,8
   const ps=SD.cposts;ps.forEach((s,i)=>{const x=263+i*11,y=78+(i%2)*6;R(x,y,8,10,s==='posted'?P.blue:s==='approved'||s==='queued'||s==='scheduled'?P.yellow:P.cream)});
   if(ps.length>1)for(let i=0;i<ps.length-1;i++)line(267+i*11,79+(i%2)*6,267+(i+1)*11,79+((i+1)%2)*6,P.red);ps.forEach((s,i)=>R(266+i*11,78+(i%2)*6,2,2,'#a3141b'));
   if(!ps.length)text('Pin posts here',294,86,'#3b2814',T8,'c')})}
-function drawBeakers(t){at(lift('studio'),()=>{
+function drawBeakers(t){at(lift('studio')+BDY,()=>{
   // beaker
   R(121,104,16,24,'#cfd3da');R(122,104,14,23,'#1f2a33');R(120,104,18,1,'#cfd3da');const wv=RM?0:Math.round(Math.sin(t/300));
   for(let y=112;y<127;y++)R(122,y+(y===112?wv:0),14,1,y<117?P.orange:y<122?'#f2541f':P.red);for(let k=0;k<3;k++)R(124,108+k*5,3,1,'#cfd3da');
@@ -1485,13 +1495,13 @@ function drawBeakers(t){at(lift('studio'),()=>{
   if(!RM){const s=(t/1100)%1;R(147+Math.round(Math.sin(t/400)*2),Math.round(98-s*14),2,1,s<.7?'#8a8f99':'#5a5d66')}
   // test tubes
   [[160,P.yellow],[164,P.red],[168,P.blue]].forEach(([x,c],i)=>{R(x,108,3,20,'#cfd3da');R(x+1,108+4+i*2,1,15-i*2,c)});R(158,122,14,3,P.steel2)})}
-function drawProjector(t){at(lift('reels'),()=>{const ang=RM?0:Math.floor(t/120)%6;
+function drawProjector(t){at(lift('reels')+BDY,()=>{const ang=RM?0:Math.floor(t/120)%6;
   if(!RM&&Math.floor(t/90)%2===0){X.fillStyle=LIGHT;for(let x=218;x<232;x++){const h=Math.round((x-218)*.6);X.fillRect(x,121-h,1,h*2+1)}}
   R(184,114,30,14,'#2a2a31');R(184,114,30,1,'#3d3d48');R(214,118,5,7,P.ink);R(215,119,3,5,P.yellow);R(190,119,8,5,'#1a1a1f');R(192,120,4,3,P.yellow);
   [[192,105],[207,107]].forEach(([cx,cy],j)=>{disc(cx,cy,7,'#e9e6df');disc(cx,cy,6,'#151519');for(let k=0;k<3;k++){const a=(ang+j*3)/6*Math.PI*2/3*1+k*Math.PI*2/3;line(cx,cy,cx+Math.round(Math.cos(a)*5),cy+Math.round(Math.sin(a)*5),'#55555f')}R(cx-1,cy-1,2,2,j?P.red:P.blue)});
   line(192,112,190,114,P.grey);line(207,114,206,114,P.grey)})}
 let keyDown=-1,keyT=0;
-function drawTypewriter(t){at(lift('captions'),()=>{const feed=RM?0:Math.floor((t/1500)%6);
+function drawTypewriter(t){at(lift('captions')+BDY,()=>{const feed=RM?0:Math.floor((t/1500)%6);
   R(244,94-feed,20,18+feed,P.cream);text('#OU',248,97-feed,P.red,F8);R(247,105-feed,14,1,'#b9b3a6');R(247,108-feed,11,1,'#b9b3a6');
   const car=RM?0:Math.round(((t/9000)%1)*-6)+3;R(236+car,110,36,4,'#3a3a44');R(234+car,110,3,4,P.ink);R(271+car,110,3,4,P.ink);
   R(232,114,44,14,P.orange);R(232,114,44,2,'#ffa25a');R(232,126,44,2,P.red);R(230,126,48,2,'#c2410c');
@@ -1500,46 +1510,65 @@ function drawTV(t){at(lift('results'),()=>{R(354,146,18,4,'#2a2a33');R(360,142,6
   const v=SD.tv;text('REACH',343,113,P.blue,T8);
   if(v){const mx=Math.max(1,...v.bars);text(String(v.f??''),383,113,P.yellow,T8,'r');v.bars.forEach((b,i)=>{const h=Math.max(1,Math.round(b/mx*16));R(344+i*6,139-h,4,h,i?P.blue:P.yellow)})}
   else{[6,10,8,13,9].forEach((h,i)=>R(345+i*7,139-h,4,h,'#2d5a70'));text('tap to load',363,124,'#cfe9f7',T8,'c')}
-  if(!RM){const sy=111+Math.floor(t/90)%30;R(341,sy,44,1,'#ffffff14')}R(380,142,3,1,P.green)})}
+  if(!RM){const sy=111+Math.floor(t/90)%30;R(341,sy,44,1,'#ffffff14')}R(380,142,3,1,P.green);
+  R(332,146,20,4,'#2a2a33');for(let i=0;i<6;i++)R(333+i*3,147,2,1,atPC()&&Math.floor(t/90+i)%5===0?P.yellow:'#55555f');for(let i=0;i<5;i++)R(334+i*3,148,2,1,'#55555f');
+  if(atPC()){R(341,121,44,20,'#0e2430');const n=Math.floor((t-gArr)/180);for(let i=0;i<3;i++){const w=Math.max(0,Math.min(34-i*8,n-i*12));if(w)R(344,124+i*5,w,2,i===1?P.yellow:P.blue)}if(Math.floor(t/300)%2)R(344+Math.min(34,n%40),139,3,1,'#cfe9f7')}})}
 
-/* ---------- the scientist (he is Claude, doing the orders) ---------- */
-const STOPS=[{x:44,a:'reach',p:'book',f:-1,say:['Shelving photos','Where are the retreat pics?','Tagging: worship']},
-  {x:118,a:'look',p:'marker',say:['Checking the calendar','Recap, promo, flex…','Tuesday needs a post']},
-  {x:146,a:'stir',p:'beaker',say:['Mixing a poster','More orange!','Bold block, check']},
-  {x:186,a:'write',p:'marker',say:['Reading the briefs','What’s next?','Adding it to the list']},
-  {x:212,a:'crank',p:'reel',say:['Cutting to the beat','4 beats a clip','Rolling…']},
-  {x:254,a:'type',p:'paper',say:['Writing captions','Link in bio!','2,200 characters max']},
-  {x:296,a:'look',p:'pin',say:['Pinning the campaign','Sign-ups open!','Numbers look good']}];
-const RUSH=[3,2,5];
-let gx=146,gFace=1,gMode='work',gStop=2,gUntil=0,gLast=0,gHeld='beaker',gCheer=0,gRushI=0,sayTxt='',loopOn=false,raf=0;
+/* ---------- the scientist (he is Claude, doing the orders) ----------
+   Drawn at 1x into his own little canvas, then shown at 2x. He walks two lanes:
+   behind the workbench (the bench hides his legs) and in front of it (shelf, computer). */
+const LANE_B=138+BDY,LANE_F=208,GSZ=2,GW=48,GH=60,GX0=24,GY0=55;
+const GC=document.createElement('canvas');GC.width=GW;GC.height=GH;
+const STOPS=[{x:94,z:LANE_F,a:'shelf',f:-1,say:['Light reading','Ooh, this one','Back you go']},
+  {x:126,z:LANE_B,a:'look',p:'marker',say:['Checking the calendar','Recap, promo, flex…','Tuesday needs a post']},
+  {x:142,z:LANE_B,a:'stir',p:'beaker',f:-1,say:['Mixing a poster','More orange!','Bold block, check']},
+  {x:204,z:LANE_B,a:'write',p:'marker',say:['Reading the briefs','What’s next?','Adding it to the list']},
+  {x:222,z:LANE_B,a:'crank',p:'reel',f:-1,say:['Cutting to the beat','4 beats a clip','Rolling…']},
+  {x:256,z:LANE_B,a:'type',p:'paper',say:['Writing captions','Link in bio!','2,200 characters max']},
+  {x:290,z:LANE_B,a:'look',p:'pin',say:['Pinning the campaign','Sign-ups open!','Numbers look good']},
+  {x:318,z:LANE_F,a:'pc',f:1,say:['Checking the numbers','Beep boop','Who liked our reel?']}];
+const RUSH=[3,2,5],GATES=[[94,124],[320,296]];
+let gx=142,gz=LANE_B,gFace=1,gMode='work',gStop=2,gUntil=0,gLast=0,gHeld='beaker',gCheer=0,gRushI=0,gPath=[],gArr=0,gBook=null,sayTxt='',loopOn=false,raf=0;
 function gSay(s){sayTxt=s||'';placeSay()}
 function gProp(k){gHeld=k}
 function pickNext(){if(jobBusy){gRushI=(gRushI+1)%RUSH.length;return RUSH[gRushI]}let n;do{n=Math.floor(Math.random()*STOPS.length)}while(n===gStop);return n}
 function jobLine(){const p=making&&D.posts.get(making);const n=(p&&p.title||'this one').slice(0,22);const a=STOPS[gStop].a;
   return a==='stir'?`Designing “${n}”`:a==='type'?'Writing the caption':a==='write'?`${jobs.length+1} on the list`:'On it'}
-function gStep(t){const dt=Math.min(.05,(t-(gLast||t))/1000);gLast=t;
-  if(gMode==='walk'){const tx=STOPS[gStop].x,d=tx-gx;if(jobBusy)gProp(STOPS[gStop].p);
-    if(Math.abs(d)<1){gx=tx;gMode='work';gUntil=t+(jobBusy?1500:2600+Math.random()*1800);const ss=STOPS[gStop].say;gSay(jobBusy?jobLine():ss[Math.floor(Math.random()*ss.length)]);gFace=STOPS[gStop].f||1;gProp(STOPS[gStop].p)}
-    else{gFace=d>0?1:-1;gx+=Math.sign(d)*Math.min(Math.abs(d),(jobBusy?70:34)*dt)}}
-  else if(t>gUntil&&gCheer<t){gSay('');gStop=pickNext();gMode='walk'}
+function planTo(s){gPath=[];if(s.z!==gz){const [o,i]=GATES.reduce((b,g)=>Math.abs(gx-g[0])+Math.abs(g[0]-s.x)<Math.abs(gx-b[0])+Math.abs(b[0]-s.x)?g:b);
+  // step out from behind the bench (or back in) through the gap at its end
+  if(gz===LANE_B)gPath.push({x:i,z:LANE_B},{x:o,z:LANE_B+22},{x:o,z:LANE_F});else gPath.push({x:o,z:LANE_F},{x:o,z:LANE_B+22},{x:i,z:LANE_B})}gPath.push({x:s.x,z:s.z})}
+function gStep(t){const dt=Math.min(.05,(t-(gLast||t))/1000);gLast=t;const sp=(jobBusy?70:34)*dt;
+  if(gMode==='walk'){const w=gPath[0];if(jobBusy)gProp(STOPS[gStop].p||'');
+    const dx=w.x-gx,dz=w.z-gz;
+    if(Math.abs(dx)<1&&Math.abs(dz)<1){gx=w.x;gz=w.z;gPath.shift();
+      if(!gPath.length){const s=STOPS[gStop];gMode='work';gArr=t;gUntil=t+(s.a==='shelf'?5600:jobBusy?1500:2600+Math.random()*1800);
+        gSay(jobBusy?jobLine():s.say[Math.floor(Math.random()*s.say.length)]);gFace=s.f||1;gProp(s.p||'')}}
+    else{const d=Math.hypot(dx,dz*1.4),m=Math.min(1,sp/d);if(Math.abs(dx)>=1)gFace=dx>0?1:-1;gx+=dx*m;gz+=dz*m}}
+  else if(t>gUntil&&gCheer<t){if(gBook){gBook=null}gSay('');gStop=pickNext();planTo(STOPS[gStop]);gMode='walk'}
+  // the shelf routine: reach up, take a book, read it, put it back
+  if(gMode==='work'&&STOPS[gStop].a==='shelf'){const el=t-gArr;
+    if(el>900&&el<4400&&!gBook){const bs=BOOKS.filter(b=>!b.slot);gBook=bs[Math.floor(Math.random()*bs.length)];gProp('book')}
+    if(el>=4400&&gBook){gBook=null;gProp('')}}
   if(gMode==='work'&&STOPS[gStop].a==='type'&&t>keyT){keyT=t+80+Math.random()*70;keyDown=Math.floor(Math.random()*24)}else if(gMode!=='work'||STOPS[gStop].a!=='type')keyDown=-1}
-function drawGuy(t){const x0=Math.round(gx),f=gFace,k=t/1000;
+const atPC=()=>gMode==='work'&&STOPS[gStop].a==='pc';
+function drawGuy(t){const keepX=X;X=GC.getContext('2d');X.setTransform(1,0,0,1,0,0);X.clearRect(0,0,GW,GH);
+  const x0=GX0,GY=GY0,f=gFace,k=t/1000;
   const G=(dx,dy,w,h,c)=>R(f>0?x0+dx:x0-dx-w+1,GY+dy,w,h,c);
-  let bob=0,hop=0,step=0,aF=0,aB=10,tilt=0;const st=STOPS[gStop];
+  let bob=0,hop=0,step=0,aF=0,aB=10,read=false;const st=STOPS[gStop];
   if(gMode==='walk'){const ph=Math.sin(k*(jobBusy?16:10));step=ph>0?1:-1;bob=Math.abs(ph)>.7?-1:0;aF=ph*30;aB=-ph*30}
   else{const a=st.a;
-    if(a==='stir'){aF=-60+Math.sin(k*9)*25}else if(a==='type'){aF=-80+Math.sin(k*28)*10;aB=-70+Math.cos(k*28)*10}
-    else if(a==='crank'){aF=-70+Math.sin(k*7)*45;bob=Math.sin(k*7)>.6?-1:0}else if(a==='reach'){aF=-150+Math.sin(k*3)*10;aB=-20}
+    if(a==='stir'){aF=-60+Math.sin(k*9)*25}else if(a==='type'||a==='pc'){aF=-80+Math.sin(k*28)*10;aB=-70+Math.cos(k*28)*10}
+    else if(a==='crank'){aF=-70+Math.sin(k*7)*45;bob=Math.sin(k*7)>.6?-1:0}
+    else if(a==='shelf'){const el=t-gArr;if(el<900||el>=4400){aF=-155+Math.sin(k*6)*8;aB=-20}else{read=true;aF=-95;aB=-85;bob=Math.sin(k*1.5)>.85?-1:0}}
     else if(a==='write'){aF=-125+Math.sin(k*11)*12}else{aF=-100+Math.sin(k*2)*6;bob=Math.sin(k*2)>.8?-1:0}}
   if(RM){bob=0;step=0}
-  if(gCheer>t){const c=(gCheer-t)/1400;hop=-Math.round(Math.abs(Math.sin(c*Math.PI*3))*6);aF=-160;aB=-160}
+  if(gCheer>t){const c=(gCheer-t)/1400;hop=-Math.round(Math.abs(Math.sin(c*Math.PI*3))*3);aF=-160;aB=-160}
   let y=bob+hop;
   X.fillStyle=SHADE;X.fillRect(x0-7,GY,15,2);
   // legs and shoes
   G(-3+(step>0?1:0),-11+y,2,11-(step>0&&hop===0?1:0),P.ink);G(1-(step>0?1:0),-11+y,2,11-(step<0&&hop===0?1:0),P.ink);
   G(-3+(step>0?1:0),-1+y-(step>0&&hop===0?1:0),4,1,'#3a3a44');G(1-(step>0?1:0),-1+y-(step<0&&hop===0?1:0),4,1,'#3a3a44');
   y-=4;
-  // arm behind
   const arm=(sx,sy,deg,c)=>{const a=deg*Math.PI/180;const ex=sx-Math.round(Math.sin(a)*8),ey=sy+Math.round(Math.cos(a)*8);
     line(f>0?x0+sx:x0-sx,GY+sy+y,f>0?x0+ex:x0-ex,GY+ey+y,P.ink,2);line(f>0?x0+sx:x0-sx,GY+sy+y,f>0?x0+ex:x0-ex,GY+ey+y,c,1);return [f>0?x0+ex:x0-ex,GY+ey+y]};
   arm(-3,-18,aB,'#d9d4c9');
@@ -1548,26 +1577,29 @@ function drawGuy(t){const x0=Math.round(gx),f=gFace,k=t/1000;
   // head
   G(-4,-29+y,9,9,P.ink);G(-3,-28+y,7,7,P.cream);G(-3,-29+y,5,2,P.ink);G(-4,-30+y,3,1,P.ink);
   G(-3,-26+y,8,2,P.yellow);G(2,-26+y,2,2,'#2f6fb0');
-  const blink=!RM&&(t%4600)>4450;G(3,-24+y,1,blink?1:2,P.ink);G(2,-21+y,2,1,P.ink);
+  const blink=!RM&&(t%4600)>4450;G(3,-24+y,1,blink?1:2,P.ink);G(2,-21+y,read?1:2,1,P.ink);
   if((jobBusy||gMode==='work')&&!RM&&Math.sin(k*(jobBusy?3:1.3))>.5)G(-5,-25+y,1,2,P.blue);
-  // front arm and the thing he is holding
-  const [hx,hy]=arm(3,-18,aF,P.cream);R(hx,hy,2,2,P.cream);const hp=gHeld;
-  if(hp==='book'){R(hx-1,hy-5,5,6,P.blue);R(hx,hy-4,3,1,'#0004')}else if(hp==='marker'){R(hx,hy-5,1,6,P.red)}else if(hp==='beaker'){R(hx-1,hy-4,5,5,'#cfd3da');R(hx,hy-2,3,3,P.orange)}
+  const [hx,hy]=arm(3,-18,aF,P.cream);R(hx,hy,2,2,P.cream);const hp=gHeld;const bc=gBook?gBook.c:P.blue;
+  if(read){const bx=f>0?hx-2:hx-6;R(bx,hy-5,9,6,P.ink);R(bx+1,hy-4,3,4,P.paper);R(bx+5,hy-4,3,4,P.paper);R(bx+4,hy-5,1,6,bc);R(bx+1,hy-3,2,1,P.grey);R(bx+5,hy-3,2,1,P.grey);R(bx+1,hy-1,2,1,P.grey)}
+  else if(hp==='book'){R(hx-1,hy-6,4,7,bc);R(hx-1,hy-4,4,1,'#0004')}else if(hp==='marker'){R(hx,hy-5,1,6,P.red)}else if(hp==='beaker'){R(hx-1,hy-4,5,5,'#cfd3da');R(hx,hy-2,3,3,P.orange)}
   else if(hp==='reel'){disc(hx+1,hy-3,3,'#e9e6df');disc(hx+1,hy-3,2,'#151519');R(hx+1,hy-3,1,1,P.blue)}else if(hp==='paper'){R(hx-1,hy-5,5,6,P.cream);R(hx,hy-3,3,1,P.grey)}else if(hp==='pin'){R(hx,hy-2,2,2,P.red)}
   if(gCheer>t){R(x0-2,GY-39+y,5,5,P.yellow);R(x0-1,GY-34+y,3,2,P.grey);if(Math.floor(t/120)%2){R(x0-5,GY-38+y,1,1,P.yellow);R(x0+5,GY-38+y,1,1,P.yellow);R(x0,GY-42+y,1,1,P.yellow)}}
-  if(hov==='guy'&&Math.floor(t/400)%2===0){R(x0-9,GY-37,3,1,P.yellow);R(x0-9,GY-37,1,3,P.yellow);R(x0+7,GY-37,3,1,P.yellow);R(x0+9,GY-37,1,3,P.yellow)}
-  Object.assign(guyBtn.style,{left:(OX+x0-8)*S+'px',top:(OY+GY-37)*S+'px',width:16*S+'px',height:39*S+'px'})}
+  if(hov==='guy'&&Math.floor(t/400)%2===0){R(x0-11,GY-37,3,1,P.yellow);R(x0-11,GY-37,1,3,P.yellow);R(x0+9,GY-37,3,1,P.yellow);R(x0+11,GY-37,1,3,P.yellow)}
+  X=keepX;X.drawImage(GC,Math.round(gx)-GX0*GSZ,Math.round(gz)-GY0*GSZ,GW*GSZ,GH*GSZ);
+  Object.assign(guyBtn.style,{left:(OX+Math.round(gx)-18)*S+'px',top:(OY+Math.round(gz)-76)*S+'px',width:36*S+'px',height:(gz<LANE_B+10?38:78)*S+'px'})}
 function placeSay(){const el=$('#say');if(!sayTxt||curView!=='lab'){el.classList.remove('on');return}el.textContent=sayTxt;el.classList.add('on');
   const w=el.offsetWidth,h=el.offsetHeight,cx=(OX+Math.round(gx))*S;let l=Math.round(cx-w/2);const maxL=NW*S-w-8;l=Math.max(8,Math.min(maxL,l));
-  el.style.left=l+'px';el.style.top=Math.round((OY+GY-41)*S-h-12)+'px';el.style.setProperty('--tail',Math.max(8,Math.min(w-20,cx-l-6))+'px')}
+  el.style.left=l+'px';el.style.top=Math.max(4,Math.round((OY+gz-82)*S-h-12))+'px';el.style.setProperty('--tail',Math.max(8,Math.min(w-20,cx-l-6))+'px')}
 
 /* ---------- one frame ---------- */
 function draw(t){if(bgDirty){drawBG();bgDirty=false}X.setTransform(1,0,0,1,0,0);X.drawImage(BG,0,0);X.setTransform(1,0,0,1,OX,OY);
-  drawLamps(t);drawClock();drawNeon(t);drawShelf(t);drawCalendar(t);drawBoard(t);drawCork(t);drawBeakers(t);drawProjector(t);drawTypewriter(t);drawTV(t);drawMotes(t);
-  if(hov&&hov!=='guy')brackets(hov,t);drawGuy(t);X.setTransform(1,0,0,1,0,0);if(sayTxt)placeSay()}
+  drawLamps(t);drawClock();drawNeon(t);drawShelf(t);drawCalendar(t);drawBoard(t);drawCork(t);drawTV(t);
+  const behind=gz<LANE_B+10||gx>112&&gx<306,benchL=()=>{X.drawImage(BENCH,-OX,-OY);drawBeakers(t);drawProjector(t);drawTypewriter(t)};
+  if(behind){drawGuy(t);benchL()}else{benchL();drawGuy(t)}drawMotes(t);
+  if(hov&&hov!=='guy')brackets(hov,t);X.setTransform(1,0,0,1,0,0);if(sayTxt)placeSay()}
 function loop(t){gStep(t);draw(t);raf=requestAnimationFrame(loop)}
 function guyRun(on){const want=on&&!document.hidden&&!RM&&curView==='lab';cancelAnimationFrame(raf);gLast=0;loopOn=want;
-  if(RM){gx=STOPS[2].x;gMode='work';gStop=2;gProp('beaker');if(!sayTxt)gSay(jobBusy?'Working on it':'Mixing a poster')}
+  if(RM){gx=STOPS[2].x;gz=STOPS[2].z;gPath=[];gMode='work';gStop=2;gProp('beaker');if(!sayTxt)gSay(jobBusy?'Working on it':'Mixing a poster')}
   if(want)raf=requestAnimationFrame(loop);else draw(performance.now())}
 function guyCheer(msg){gCheer=performance.now()+1400;gSay(msg);setTimeout(()=>{if(gCheer<performance.now()+50)gSay('')},2600);if(!loopOn)draw(performance.now())}
 document.addEventListener('visibilitychange',()=>guyRun(curView==='lab'));
